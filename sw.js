@@ -3,7 +3,7 @@
  * ---------------------------------
  * Keeps the entire editor working offline once opened once.
  * Uses relative paths so it works cleanly on GitHub Pages subpaths
- * like https://yourusername.github.io/poempost/
+ * like https://yourusername.github.io/kavikanvas/
  */
 
 const CACHE_VERSION = 'kavikanvas-v1';
