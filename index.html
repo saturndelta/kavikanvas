@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#110f14" />
+  <meta name="description" content="Create Instagram-ready poetry posts in Hindi, Urdu, Gujarati, and English. Private, offline-ready, free." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PoemPost — Poetry Post Studio</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <!-- Curated Google Fonts for English, Hindi (Devanagari), Urdu (Nastaliq RTL), and Gujarati -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@400;500;600&family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;600&family=Gulzar&family=Lora:ital,wght@0,400;0,500;1,400&family=Noto+Naskh+Arabic:wght@400;500;600&family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600&family=Noto+Serif+Gujarati:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Rozha+One&family=Shrikhand&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="PoemPost icon" class="brand-icon" width="32" height="32" />
+        <div>
+          <h1 class="brand-title">PoemPost</h1>
+          <p class="brand-sub">On-device · 4:5 Studio</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="offlineBadge" class="status-pill" hidden>Offline ready</span>
+        <button id="installBtn" class="btn-pill btn-accent" type="button" hidden>Install</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Column 1: Photo + Poem Composer -->
+      <section class="panel composer-panel" aria-label="Photo and poem input">
+        <div class="section-head">
+          <h2 class="section-title">1. Your photo &amp; poem</h2>
+          <button id="autoResetBtn" class="btn-link" type="button" title="Re-run auto design">Auto-design</button>
+        </div>
+
+        <!-- Photo picker + Sample scenes -->
+        <div class="photo-row">
+          <label class="photo-picker" for="photoInput">
+            <input id="photoInput" type="file" accept="image/*" hidden />
+            <span class="photo-picker-icon" aria-hidden="true">＋</span>
+            <span id="photoPickerLabel">Choose photo</span>
+          </label>
+          <div class="scene-chips" role="group" aria-label="Try a sample background">
+            <button class="chip" type="button" data-scene="dusk-mist">Dusk</button>
+            <button class="chip" type="button" data-scene="monsoon-leaf">Monsoon</button>
+            <button class="chip" type="button" data-scene="parchment-dawn">Paper</button>
+          </div>
+        </div>
+
+        <!-- Language sample chips -->
+        <div class="sample-row">
+          <span class="sample-label">Try:</span>
+          <div class="sample-chips" id="samplePoemChips" role="group" aria-label="Sample poems"></div>
+        </div>
+
+        <!-- Poem textarea -->
+        <div class="field">
+          <label class="sr-only" for="poemInput">Paste your poem</label>
+          <textarea
+            id="poemInput"
+            class="poem-textarea"
+            rows="4"
+            placeholder="Paste your poem or a few lines here…&#10;English, हिन्दी, اردو, or ગુજરાતી"
+          ></textarea>
+        </div>
+
+        <!-- Optional signature / credit -->
+        <div class="field signature-field">
+          <label class="field-label" for="signatureInput">Signature (optional)</label>
+          <input
+            id="signatureInput"
+            type="text"
+            class="text-input"
+            maxlength="48"
+            placeholder="— Your Name or @handle"
+          />
+        </div>
+
+        <!-- Optional Phase 2 AI Worker Suggestion (opt-in; poem text only) -->
+        <div class="ai-box" aria-label="Optional AI mood and caption assistant">
+          <div class="ai-head">
+            <button id="aiSuggestBtn" class="btn-secondary btn-sm ai-btn" type="button">
+              ✨ AI suggest mood &amp; caption
+            </button>
+            <span id="aiEndpointState" class="tiny-note">Offline mode</span>
+          </div>
+
+          <div id="aiResultCard" class="ai-result" hidden>
+            <div class="ai-result-top">
+              <strong id="aiTheme" class="ai-theme">—</strong>
+              <span id="aiSourceBadge" class="meta-badge">AI</span>
+            </div>
+            <p id="aiFontNote" class="tiny-note ai-note"></p>
+            <div class="ai-palette-row">
+              <div class="palette-dots" id="aiPaletteDots"></div>
+              <button id="applyAiPaletteBtn" class="btn-link" type="button">Apply AI card tint</button>
+            </div>
+            <p id="aiCaption" class="ai-caption"></p>
+            <p id="aiHashtags" class="ai-hashtags"></p>
+            <div class="ai-result-actions">
+              <button id="copyAiCaptionBtn" class="btn-link" type="button">Copy caption + hashtags</button>
+              <span id="aiWarning" class="tiny-note"></span>
+            </div>
+          </div>
+
+          <details class="ai-settings" id="aiSettings">
+            <summary>AI Worker settings (optional)</summary>
+            <div class="ai-settings-body">
+              <label class="field-label" for="workerUrlInput">Cloudflare Worker URL</label>
+              <input
+                id="workerUrlInput"
+                type="url"
+                class="text-input"
+                placeholder="https://poempost-worker.yourname.workers.dev"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <div class="ai-settings-actions">
+                <button id="saveWorkerUrlBtn" class="btn-secondary btn-sm" type="button">Save URL</button>
+                <button id="clearWorkerUrlBtn" class="btn-link" type="button">Clear</button>
+              </div>
+              <p class="tiny-note">Opt-in only: photos never leave your device. Only poem text is sent when you tap AI suggest.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- Column 2: Live Preview + Variants + Tweaks + Export -->
+      <section class="preview-column" aria-label="Post preview and controls">
+        <!-- 4:5 Live Canvas Stage -->
+        <div class="stage-card">
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="previewCanvas" width="1080" height="1350" aria-label="Instagram post preview"></canvas>
+            <div class="canvas-hint" id="dragHint">Drag to adjust position</div>
+          </div>
+
+          <!-- Gesture mode toggle & live design insight pill -->
+          <div class="stage-bar">
+            <div class="mode-switch" role="group" aria-label="Canvas drag mode">
+              <button type="button" class="mode-btn active" data-mode="text">Move text</button>
+              <button type="button" class="mode-btn" data-mode="photo">Move photo</button>
+            </div>
+            <div class="insight-badges" id="insightBadges">
+              <span class="meta-badge" id="moodBadge">Editorial Calm</span>
+              <span class="meta-badge badge-ok" id="contrastBadge">WCAG AA</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Style Variants -->
+        <div class="panel variants-panel">
+          <div class="section-head">
+            <h2 class="section-title">2. Pick a style</h2>
+            <span class="tiny-note" id="langBadge">English</span>
+          </div>
+          <div class="variants-grid" id="variantsGrid" role="radiogroup" aria-label="Design style variants">
+            <!-- Rendered by app.js -->
+          </div>
+        </div>
+
+        <!-- Manual Tweaks -->
+        <div class="panel tweaks-panel">
+          <div class="section-head">
+            <h2 class="section-title">3. Fine-tune (optional)</h2>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Manual adjustments">
+            <button type="button" class="tab-btn active" role="tab" data-tab="font" aria-selected="true">Font</button>
+            <button type="button" class="tab-btn" role="tab" data-tab="color" aria-selected="false">Color</button>
+            <button type="button" class="tab-btn" role="tab" data-tab="position" aria-selected="false">Position</button>
+            <button type="button" class="tab-btn" role="tab" data-tab="crop" aria-selected="false">Crop</button>
+          </div>
+
+          <!-- Tab: Font & Size -->
+          <div class="tab-pane active" data-pane="font">
+            <div class="control-row">
+              <label class="control-label" for="fontSelect">Typeface</label>
+              <select id="fontSelect" class="select-input"></select>
+            </div>
+            <div class="control-row">
+              <label class="control-label" for="sizeSlider">
+                Size <span class="control-val" id="sizeVal">44px</span>
+              </label>
+              <input id="sizeSlider" type="range" min="24" max="88" step="1" value="44" />
+            </div>
+            <div class="control-row">
+              <label class="control-label" for="lineHeightSlider">
+                Line spacing <span class="control-val" id="lineHeightVal">1.45×</span>
+              </label>
+              <input id="lineHeightSlider" type="range" min="1.2" max="2.6" step="0.05" value="1.45" />
+            </div>
+            <div class="control-row inline-options">
+              <button type="button" class="chip-toggle" id="italicToggle">Italic</button>
+              <button type="button" class="chip-toggle" id="graphicToggle">Ornament</button>
+              <button type="button" class="chip-toggle" id="frameToggle">Border</button>
+            </div>
+          </div>
+
+          <!-- Tab: Color & Overlay -->
+          <div class="tab-pane" data-pane="color">
+            <div class="control-row">
+              <span class="control-label">Text color</span>
+              <div class="swatch-row" id="textColorSwatches"></div>
+            </div>
+            <div class="control-row">
+              <span class="control-label">Accent color</span>
+              <div class="swatch-row" id="accentColorSwatches"></div>
+            </div>
+            <div class="control-row">
+              <label class="control-label" for="overlaySlider">
+                Backdrop scrim <span class="control-val" id="overlayVal">0%</span>
+              </label>
+              <input id="overlaySlider" type="range" min="0" max="0.92" step="0.02" value="0" />
+            </div>
+            <div class="control-row inline-options" role="group" aria-label="Overlay style">
+              <button type="button" class="chip-toggle" data-overlay="none">None</button>
+              <button type="button" class="chip-toggle" data-overlay="region-gradient">Soft glow</button>
+              <button type="button" class="chip-toggle" data-overlay="cinematic-scrim">Gradient</button>
+              <button type="button" class="chip-toggle" data-overlay="glass-card">Card</button>
+            </div>
+          </div>
+
+          <!-- Tab: Position & Alignment -->
+          <div class="tab-pane" data-pane="position">
+            <div class="pos-layout">
+              <div>
+                <span class="control-label">Placement</span>
+                <div class="anchor-grid" id="anchorGrid" role="group" aria-label="Text placement grid"></div>
+              </div>
+              <div class="align-col">
+                <span class="control-label">Alignment</span>
+                <div class="align-btns" role="group" aria-label="Text alignment">
+                  <button type="button" class="chip-toggle" data-align="left">Left</button>
+                  <button type="button" class="chip-toggle" data-align="center">Center</button>
+                  <button type="button" class="chip-toggle" data-align="right">Right</button>
+                </div>
+                <p class="tiny-note mt-sm">Tip: You can also drag the poem directly on the photo above.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab: Photo Crop -->
+          <div class="tab-pane" data-pane="crop">
+            <div class="control-row">
+              <label class="control-label" for="zoomSlider">
+                Zoom <span class="control-val" id="zoomVal">1.0×</span>
+              </label>
+              <input id="zoomSlider" type="range" min="1" max="2.8" step="0.05" value="1" />
+            </div>
+            <div class="control-row inline-options">
+              <button type="button" class="btn-secondary btn-sm" id="resetCropBtn">Reset crop</button>
+              <span class="tiny-note">Switch preview to "Move photo" to pan freely.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export & Share -->
+        <div class="panel export-panel">
+          <div class="export-actions">
+            <button id="shareBtn" class="btn-primary" type="button">
+              Share to Instagram
+            </button>
+            <button id="downloadBtn" class="btn-secondary" type="button">
+              Save PNG
+            </button>
+          </div>
+          <div class="export-sub">
+            <button id="copyPoemBtn" class="btn-link" type="button">Copy poem text for caption</button>
+            <span class="tiny-note">1080 × 1350 px · PNG</span>
+          </div>
+          <p id="statusMessage" class="status-msg" role="status" aria-live="polite"></p>
+        </div>
+
+        <!-- Collapsible Auto-Design Transparency Details -->
+        <details class="panel details-panel">
+          <summary>Why the auto engine picked this design</summary>
+          <div class="details-body">
+            <div class="details-row">
+              <span class="details-label">Photo palette</span>
+              <div class="palette-dots" id="analysisPalette"></div>
+            </div>
+            <div class="details-row">
+              <span class="details-label">Calmest region</span>
+              <span id="analysisRegion" class="details-val">—</span>
+            </div>
+            <div class="details-row">
+              <span class="details-label">Detected mood</span>
+              <span id="analysisMood" class="details-val">—</span>
+            </div>
+            <div class="details-row">
+              <span class="details-label">Overlay added</span>
+              <span id="analysisOverlay" class="details-val">—</span>
+            </div>
+            <div class="details-row">
+              <span class="details-label">Privacy</span>
+              <span class="details-val">Photo never uploaded. Poem sent only if you tap AI suggest.</span>
+            </div>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>PoemPost Phase 2 · Photos always stay on your device. AI Worker is optional &amp; opt-in.</p>
+    </footer>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
