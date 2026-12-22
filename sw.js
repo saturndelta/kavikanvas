@@ -6,7 +6,7 @@
  * like https://yourusername.github.io/kavikanvas/
  */
 
-const CACHE_VERSION = 'kavikanvas-v4';
+const CACHE_VERSION = 'kavikanvas-v5';
 const FONT_CACHE = 'poempost-fonts-v1';
 
 // Core app files cached right on install
@@ -25,9 +25,10 @@ const APP_SHELL = [
 ];
 
 self.addEventListener('install', (event) => {
+  const shellRequests = APP_SHELL.map((path) => new Request(path, { cache: 'reload' }));
   event.waitUntil(
     caches.open(CACHE_VERSION)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(shellRequests))
       .then(() => self.skipWaiting()),
   );
 });
