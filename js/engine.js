@@ -8,7 +8,7 @@
  *  4. Calmest region detection (luminance + Sobel edge energy + local variance)
  *  5. WCAG AA (4.5:1) contrast checking & minimal overlay calculation
  *  6. Smart word-wrapping, font sizing, pairing & alignment
- *  7. Generating 3 distinct style variants (Editorial, Cinema, Frame)
+ *  7. Generating distinct editorial, cinematic, framed, and filtered variants
  *
  * Works both in the browser and inside Node unit tests (`node --test`).
  */
@@ -761,7 +761,7 @@ export function computeTypographyFit(poemText, lang, region, variantId, measureF
 /**
  * Main entry point used by the UI.
  * Takes poem text, optional poet signature, and downsampled photo RGBA pixels.
- * Returns { analysis, variants } where variants has 3 distinct, WCAG-verified styles.
+ * Returns { analysis, variants } with distinct, WCAG-verified styles.
  */
 export function generateDesignVariants({
   poemText,
@@ -903,6 +903,58 @@ export function generateDesignVariants({
     langCode: lang.code,
   };
 
+  const highContrastOverlay = '#18141E';
+  const highContrastText = '#FAF6EE';
+  const highContrastAlpha = 0.94;
+  const highContrastWorstBackground = blendRgb(
+    hexToRgb(highContrastOverlay),
+    { r: 255, g: 255, b: 255 },
+    highContrastAlpha,
+  );
+  const highContrastRatio = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(highContrastText))),
+    relativeLuminance(
+      highContrastWorstBackground.r,
+      highContrastWorstBackground.g,
+      highContrastWorstBackground.b,
+    ),
+  );
+  const highContrast = {
+    ...frame,
+    id: 'high-contrast',
+    name: 'High Contrast',
+    tagline: 'Dark card · Maximum legibility',
+    textColor: highContrastText,
+    accentColor: '#E6BC86',
+    isLightText: true,
+    overlayColor: highContrastOverlay,
+    overlayAlpha: highContrastAlpha,
+    contrastRatio: Math.round(highContrastRatio * 10) / 10,
+    graphicStyle: 'hairline',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+  const warmFilm = {
+    ...highContrast,
+    id: 'warm-film',
+    name: 'Warm Film',
+    tagline: 'Amber tones · Soft vignette',
+    accentColor: '#EAB476',
+    vignetteAlpha: 0.2,
+    photoFilter: 'warm-film',
+  };
+  const monochrome = {
+    ...highContrast,
+    id: 'monochrome',
+    name: 'Noir',
+    tagline: 'Black & white · Cinematic',
+    accentColor: '#D8D2C8',
+    frameStyle: 'corner-marks',
+    graphicStyle: 'diamond',
+    vignetteAlpha: 0.24,
+    photoFilter: 'monochrome',
+  };
+
   return {
     analysis: {
       language: lang,
@@ -913,6 +965,6 @@ export function generateDesignVariants({
       rankedRegions,
       contrastInfo: editorialContrast,
     },
-    variants: [editorial, cinema, frame],
+    variants: [editorial, cinema, frame, highContrast, warmFilm, monochrome],
   };
 }

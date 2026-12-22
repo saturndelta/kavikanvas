@@ -367,7 +367,10 @@ export function renderPost(canvas, {
     const iw = image.naturalWidth || image.width;
     const ih = image.naturalHeight || image.height;
     const r = computeCoverCrop(iw, ih, W, H, crop);
+    ctx.save();
+    if (style.photoFilter === 'monochrome') ctx.filter = 'grayscale(1)';
     ctx.drawImage(image, r.srcX, r.srcY, r.srcW, r.srcH, 0, 0, W, H);
+    ctx.restore();
   } else {
     ctx.fillStyle = '#201b28';
     ctx.fillRect(0, 0, W, H);

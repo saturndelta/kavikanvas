@@ -9,6 +9,8 @@ import assert from 'node:assert/strict';
 import {
   relativeLuminance,
   contrastRatio,
+  blendRgb,
+  hexToRgb,
   detectLanguage,
   detectMood,
   extractDominantColors,
@@ -132,7 +134,7 @@ test('wrapPoemLines preserves intentional newlines and stanza breaks', () => {
   assert.ok(lines.every((l) => measure(l) <= 220));
 });
 
-test('generateDesignVariants produces 3 distinct, accessible variants for all scripts', () => {
+test('generateDesignVariants produces 6 distinct, accessible variants for all scripts', () => {
   const w = 64;
   const h = 80;
   const buf = makeTopCalmBuffer(w, h);
@@ -153,10 +155,10 @@ test('generateDesignVariants produces 3 distinct, accessible variants for all sc
     });
     assert.equal(analysis.language.code, s.expectedLang);
     assert.equal(analysis.language.dir, s.expectedDir);
-    assert.equal(variants.length, 3);
+    assert.equal(variants.length, 6);
     assert.deepEqual(
       variants.map((v) => v.id),
-      ['editorial', 'cinema', 'frame'],
+      ['editorial', 'cinema', 'frame', 'high-contrast', 'warm-film', 'monochrome'],
     );
     for (const v of variants) {
       assert.equal(v.dir, s.expectedDir);
@@ -164,8 +166,22 @@ test('generateDesignVariants produces 3 distinct, accessible variants for all sc
       assert.ok(v.fontFamily.length > 0);
       assert.ok(v.fontSize >= 26);
     }
-    // Check that the 3 variants actually differ visually
+    // Check that the variants actually differ visually
     assert.notEqual(variants[0].overlayType, variants[2].overlayType);
     assert.notEqual(variants[0].fontFamily, variants[1].fontFamily);
+    assert.equal(variants[4].photoFilter, 'warm-film');
+    assert.equal(variants[5].photoFilter, 'monochrome');
+
+    const highContrast = variants[3];
+    const worstCaseBackground = blendRgb(
+      hexToRgb(highContrast.overlayColor),
+      { r: 255, g: 255, b: 255 },
+      highContrast.overlayAlpha,
+    );
+    const measuredContrast = contrastRatio(
+      relativeLuminance(...Object.values(hexToRgb(highContrast.textColor))),
+      relativeLuminance(worstCaseBackground.r, worstCaseBackground.g, worstCaseBackground.b),
+    );
+    assert.ok(Math.abs(highContrast.contrastRatio - measuredContrast) < 0.1);
   }
 });

@@ -1,6 +1,6 @@
 # KaviKanvas
 
-KaviKanvas turns a photo and a poem into an Instagram-ready 4:5 image. It supports English, Hindi, Urdu, and Gujarati, and works offline after its first load.
+KaviKanvas turns a photo and a poem into an Instagram-ready 4:5 image. It supports English, Hindi, Urdu, and Gujarati, plus JPG, PNG, WebP, and HEIC/HEIF photos. Photo decoding, analysis, and rendering happen on-device.
 
 ## Run locally
 
@@ -26,4 +26,4 @@ GitHub Actions then publishes the new version. Check the **Actions** tab for a s
 
 ## Privacy
 
-Photos, poems, and rendering stay on the device. KaviKanvas makes no AI or Cloudflare requests.
+Photos, poems, and rendering stay on the device. KaviKanvas makes no AI or Cloudflare requests. Browsers without native HEIC/HEIF support use the bundled `heic2any` decoder locally; its MIT license is in `vendor/heic2any-LICENSE.md`. The 1.35 MB decoder loads from this app only when needed and is cached by the service worker. To use HEIC/HEIF while offline, open one such photo while online first.

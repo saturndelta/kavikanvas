@@ -1,0 +1,9 @@
+# Verification log
+
+## 2026-12-22 — `main`
+
+- `node --test tests/engine.test.js` — 8 passed, 0 failed.
+- `node --check js/app.js && node --check js/engine.js && node --check js/renderer.js && node --check sw.js` — passed.
+- `git diff --check` — passed.
+- `curl --fail --silent --show-error --head http://127.0.0.1:8080/` — HTTP 200 OK.
+- `curl --fail --silent --show-error --output /dev/null --write-out 'HEIC decoder HTTP %{http_code}, %{size_download} bytes\n' http://127.0.0.1:8080/vendor/heic2any.min.js` — HTTP 200, 1,351,840 bytes.

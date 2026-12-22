@@ -54,6 +54,9 @@ const measureFactory = makeMeasureFactory();
 const el = {
   photoInput: document.getElementById('photoInput'),
   photoPickerLabel: document.getElementById('photoPickerLabel'),
+  photoLoadFeedback: document.getElementById('photoLoadFeedback'),
+  photoLoadProgress: document.getElementById('photoLoadProgress'),
+  photoLoadMessage: document.getElementById('photoLoadMessage'),
   samplePoemChips: document.getElementById('samplePoemChips'),
   poemInput: document.getElementById('poemInput'),
   signatureInput: document.getElementById('signatureInput'),
@@ -140,7 +143,7 @@ async function runAutoDesign(keepVariantId = true) {
   // Update text input direction immediately so typing feels instant
   updateTextareaDirection(analysis.language.code);
 
-  // Preload all 3 variant fonts + signature font before painting crisp previews
+  // Preload all variant fonts + signature font before painting crisp previews
   const loads = variants.map((v) => ensureFontLoaded(v.fontFamily, v.fontWeight, state.poemText));
   if (variants[0]?.signatureFont) {
     loads.push(ensureFontLoaded(variants[0].signatureFont, 500, state.signature || 'Poet'));
@@ -365,6 +368,8 @@ function syncControlsFromStyle() {
 // ---------------------------------------------------------------------------
 
 function loadSampleScene(sceneId) {
+  photoLoadSeq += 1;
+  el.photoLoadFeedback.hidden = true;
   const scene = SAMPLE_SCENES.find((s) => s.id === sceneId) || SAMPLE_SCENES[0];
   state.image = createSampleSceneCanvas(scene);
   state.imageLabel = scene.label;
@@ -376,27 +381,149 @@ function loadSampleScene(sceneId) {
   runAutoDesign(true);
 }
 
-function handlePhotoFile(file) {
-  if (!file || !file.type.startsWith('image/')) {
-    showStatus('Please pick a JPG, PNG, or WebP photo.');
+let photoLoadSeq = 0;
+let photoFeedbackTimer;
+let heicDecoderPromise;
+
+function updatePhotoLoadFeedback(loadId, message, step, isError = false) {
+  if (loadId !== photoLoadSeq) return;
+  clearTimeout(photoFeedbackTimer);
+  el.photoLoadFeedback.hidden = false;
+  el.photoLoadFeedback.classList.toggle('is-error', isError);
+  el.photoLoadMessage.textContent = message;
+  el.photoLoadProgress.value = step;
+}
+
+function hidePhotoLoadFeedbackLater(loadId) {
+  photoFeedbackTimer = setTimeout(() => {
+    if (loadId === photoLoadSeq) el.photoLoadFeedback.hidden = true;
+  }, 5000);
+}
+
+function isHeifFile(file) {
+  return /\.(heic|heif)$/i.test(file?.name || '') || /image\/hei[cf]/i.test(file?.type || '');
+}
+
+function decodeImageUrl(url) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => {
+      if (!image.naturalWidth || !image.naturalHeight) {
+        reject(new Error('The image has no usable dimensions.'));
+        return;
+      }
+      resolve(image);
+    };
+    image.onerror = () => reject(new Error('The browser could not decode this image.'));
+    image.src = url;
+  });
+}
+
+function loadHeicDecoder() {
+  if (typeof window.heic2any === 'function') return Promise.resolve(window.heic2any);
+  if (heicDecoderPromise) return heicDecoderPromise;
+
+  heicDecoderPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = new URL('./vendor/heic2any.min.js', import.meta.url);
+    script.async = true;
+    script.onload = () => {
+      if (typeof window.heic2any !== 'function') {
+        heicDecoderPromise = null;
+        reject(new Error('The on-device HEIC decoder did not load correctly.'));
+        return;
+      }
+      resolve(window.heic2any);
+    };
+    script.onerror = () => {
+      heicDecoderPromise = null;
+      reject(new Error('The on-device HEIC decoder could not be loaded.'));
+    };
+    document.head.appendChild(script);
+  });
+
+  return heicDecoderPromise;
+}
+
+async function handlePhotoFile(file) {
+  const loadId = ++photoLoadSeq;
+  const isHeif = isHeifFile(file);
+  const hasImageType = file?.type?.startsWith('image/');
+  const hasImageExtension = /\.(avif|bmp|gif|jpe?g|png|tiff?|webp|heic|heif)$/i.test(file?.name || '');
+  if (!file || (!hasImageType && !hasImageExtension)) {
+    updatePhotoLoadFeedback(loadId, 'Choose an image file such as JPG, PNG, WebP, HEIC, or HEIF.', 0, true);
+    showStatus('That file type is not supported as a photo.');
     return;
   }
-  const reader = new FileReader();
-  reader.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      state.image = img;
-      state.imageLabel = file.name;
-      state.crop = { zoom: 1, panX: 0, panY: 0 };
-      el.photoPickerLabel.textContent = 'Change photo';
-      document.querySelectorAll('[data-scene]').forEach((b) => b.classList.remove('active'));
-      runAutoDesign(true);
-      showStatus('Photo analyzed on-device — 3 styles ready!');
-    };
-    img.onerror = () => showStatus('Could not read that image. Try another photo.');
-    img.src = reader.result;
-  };
-  reader.readAsDataURL(file);
+
+  updatePhotoLoadFeedback(loadId, 'Checking photo…', 1);
+  let imageUrl = URL.createObjectURL(file);
+  try {
+    updatePhotoLoadFeedback(loadId, 'Opening photo…', 2);
+    let image;
+    try {
+      image = await decodeImageUrl(imageUrl);
+    } catch (nativeDecodeError) {
+      if (!isHeif) throw nativeDecodeError;
+
+      updatePhotoLoadFeedback(loadId, 'Loading on-device HEIC support…', 2);
+      const convertHeif = await loadHeicDecoder();
+      updatePhotoLoadFeedback(loadId, 'Decoding HEIC/HEIF on this device…', 2);
+      const result = await convertHeif({ blob: file, toType: 'image/jpeg', quality: 0.92 });
+      const convertedBlob = Array.isArray(result) ? result[0] : result;
+      if (!(convertedBlob instanceof Blob)) {
+        throw new Error('The HEIC decoder did not return a usable image.');
+      }
+
+      URL.revokeObjectURL(imageUrl);
+      imageUrl = URL.createObjectURL(convertedBlob);
+      image = await decodeImageUrl(imageUrl);
+    }
+
+    if (loadId !== photoLoadSeq) return;
+    updatePhotoLoadFeedback(loadId, 'Analyzing photo and preparing styles…', 3);
+    const previousImage = state.image;
+    const previousLabel = state.imageLabel;
+    const previousCrop = state.crop;
+    state.image = image;
+    state.imageLabel = file.name;
+    state.crop = { zoom: 1, panX: 0, panY: 0 };
+
+    try {
+      await runAutoDesign(true);
+    } catch (error) {
+      state.image = previousImage;
+      state.imageLabel = previousLabel;
+      state.crop = previousCrop;
+      drawMainCanvas();
+      throw error;
+    }
+
+    if (loadId !== photoLoadSeq) return;
+    el.photoPickerLabel.textContent = 'Change photo';
+    document.querySelectorAll('[data-scene]').forEach((button) => button.classList.remove('active'));
+    const message = 'Photo ready — six styles prepared on this device.';
+    updatePhotoLoadFeedback(loadId, message, 3);
+    hidePhotoLoadFeedbackLater(loadId);
+    showStatus(message);
+  } catch (error) {
+    if (loadId !== photoLoadSeq) return;
+    const decoderNotCachedOffline = isHeif
+      && typeof window.heic2any !== 'function'
+      && navigator.onLine === false;
+    let message;
+    if (decoderNotCachedOffline) {
+      message = 'HEIC support is not cached for offline use yet. Connect once and retry, or choose JPG, PNG, or WebP.';
+    } else if (isHeif) {
+      message = 'Could not decode this HEIC/HEIF photo. Try another image or use JPG, PNG, or WebP.';
+    } else {
+      message = 'Could not decode this photo. Try a JPG, PNG, or WebP image.';
+    }
+    updatePhotoLoadFeedback(loadId, message, 0, true);
+    showStatus(message, 6000);
+  } finally {
+    URL.revokeObjectURL(imageUrl);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -464,11 +591,33 @@ async function handleExportAndShare(preferShare = true) {
 // ---------------------------------------------------------------------------
 
 function bindCanvasDrag() {
+  const pointers = new Map();
+  let pinchStart = null;
+
   el.canvasWrap.addEventListener('pointerdown', (e) => {
     if (!state.style) return;
-    state.isDragging = true;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     el.canvasWrap.setPointerCapture(e.pointerId);
     el.dragHint.classList.add('hidden');
+    if (pointers.size === 2) {
+      state.isDragging = false;
+      const [first, second] = pointers.values();
+      pinchStart = {
+        distance: Math.max(1, Math.hypot(first.x - second.x, first.y - second.y)),
+        mode: state.dragMode,
+        zoom: state.crop.zoom,
+        fontSize: state.style.fontSize,
+      };
+      drawMainCanvas();
+      return;
+    }
+    if (pointers.size > 2) {
+      state.isDragging = false;
+      pinchStart = null;
+      return;
+    }
+    if (pointers.size !== 1) return;
+    state.isDragging = true;
     state.dragStart = {
       x: e.clientX,
       y: e.clientY,
@@ -481,7 +630,36 @@ function bindCanvasDrag() {
   });
 
   el.canvasWrap.addEventListener('pointermove', (e) => {
-    if (!state.isDragging || !state.style) return;
+    if (!pointers.has(e.pointerId) || !state.style) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinchStart && pointers.size >= 2) {
+      const [first, second] = pointers.values();
+      const distance = Math.max(1, Math.hypot(first.x - second.x, first.y - second.y));
+      const scale = distance / pinchStart.distance;
+      if (pinchStart.mode === 'text') {
+        const minSize = Number(el.sizeSlider.min);
+        const maxSize = Number(el.sizeSlider.max);
+        state.style.fontSize = Math.round(clamp(pinchStart.fontSize * scale, minSize, maxSize));
+        el.sizeSlider.value = String(state.style.fontSize);
+        el.sizeVal.textContent = `${state.style.fontSize}px`;
+        state.hasCustomized = true;
+      } else {
+        const minZoom = Number(el.zoomSlider.min);
+        const maxZoom = Number(el.zoomSlider.max);
+        const zoomStep = Number(el.zoomSlider.step) || 0.01;
+        const zoom = clamp(pinchStart.zoom * scale, minZoom, maxZoom);
+        state.crop.zoom = clamp(
+          minZoom + Math.round((zoom - minZoom) / zoomStep) * zoomStep,
+          minZoom,
+          maxZoom,
+        );
+        el.zoomSlider.value = String(state.crop.zoom);
+        el.zoomVal.textContent = `${state.crop.zoom.toFixed(1)}×`;
+      }
+      drawMainCanvas();
+      return;
+    }
+    if (!state.isDragging) return;
     const rect = el.canvasWrap.getBoundingClientRect();
     const dx = (e.clientX - state.dragStart.x) / rect.width;
     const dy = (e.clientY - state.dragStart.y) / rect.height;
@@ -499,7 +677,9 @@ function bindCanvasDrag() {
     drawMainCanvas();
   });
 
-  const endDrag = () => {
+  const endDrag = (e) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchStart = null;
     if (!state.isDragging) return;
     state.isDragging = false;
     drawMainCanvas();
@@ -593,7 +773,9 @@ function bindEvents() {
     btn.addEventListener('click', () => {
       state.dragMode = btn.dataset.mode;
       document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
-      el.dragHint.textContent = state.dragMode === 'text' ? 'Drag to move text' : 'Drag to pan photo';
+      el.dragHint.textContent = state.dragMode === 'text'
+        ? 'Drag to move · pinch to resize'
+        : 'Drag to pan · pinch to zoom';
       el.dragHint.classList.remove('hidden');
     });
   });

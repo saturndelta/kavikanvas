@@ -51,7 +51,7 @@
         <!-- Photo picker + Sample scenes -->
         <div class="photo-row">
           <label class="photo-picker" for="photoInput">
-            <input id="photoInput" type="file" accept="image/*" hidden />
+            <input id="photoInput" type="file" accept="image/*,.heic,.heif,image/heic,image/heif" hidden />
             <span class="photo-picker-icon" aria-hidden="true">＋</span>
             <span id="photoPickerLabel">Choose photo</span>
           </label>
@@ -59,6 +59,10 @@
             <button class="chip" type="button" data-scene="dusk-mist">Dusk</button>
             <button class="chip" type="button" data-scene="monsoon-leaf">Monsoon</button>
             <button class="chip" type="button" data-scene="parchment-dawn">Paper</button>
+          </div>
+          <div class="photo-load-feedback" id="photoLoadFeedback" role="status" aria-live="polite" hidden>
+            <progress id="photoLoadProgress" max="3" value="0"></progress>
+            <span id="photoLoadMessage"></span>
           </div>
         </div>
 
@@ -99,7 +103,7 @@
         <div class="stage-card">
           <div class="canvas-wrap" id="canvasWrap">
             <canvas id="previewCanvas" width="1080" height="1350" aria-label="Instagram post preview"></canvas>
-            <div class="canvas-hint" id="dragHint">Drag to adjust position</div>
+            <div class="canvas-hint" id="dragHint">Drag to move · pinch to resize</div>
           </div>
 
           <!-- Gesture mode toggle & live design insight pill -->
@@ -121,9 +125,10 @@
             <h2 class="section-title">2. Pick a style</h2>
             <span class="tiny-note" id="langBadge">English</span>
           </div>
-          <div class="variants-grid" id="variantsGrid" role="radiogroup" aria-label="Design style variants">
+          <div class="variants-grid" id="variantsGrid" role="radiogroup" aria-label="Design style variants; swipe horizontally for more styles">
             <!-- Rendered by app.js -->
           </div>
+          <p class="tiny-note style-swipe-note">Swipe to explore all six styles.</p>
         </div>
 
         <!-- Manual Tweaks -->
