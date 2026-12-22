@@ -1,6 +1,6 @@
 {
-  "name": "PoemPost — Poetry Post Studio",
-  "short_name": "PoemPost",
+  "name": "KaviKanvas — Poetry Post Studio",
+  "short_name": "KaviKanvas",
   "description": "Turn a photo and a poem in Hindi, Urdu, Gujarati, or English into an Instagram-ready post — offline and private.",
   "start_url": "./",
   "scope": "./",

@@ -1,5 +1,5 @@
 /**
- * PoemPost Configuration
+ * KaviKanvas Configuration
  * ----------------------
  * Holds canvas dimensions, supported languages, Google Fonts pairings,
  * mood keywords (English, Hindi, Urdu/Roman Urdu, Gujarati), and sample poems.

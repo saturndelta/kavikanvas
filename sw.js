@@ -1,12 +1,12 @@
 /**
- * PoemPost Service Worker (Phase 1)
+ * KaviKanvas Service Worker
  * ---------------------------------
  * Keeps the entire editor working offline once opened once.
  * Uses relative paths so it works cleanly on GitHub Pages subpaths
  * like https://yourusername.github.io/poempost/
  */
 
-const CACHE_VERSION = 'poempost-v3';
+const CACHE_VERSION = 'kavikanvas-v1';
 const FONT_CACHE = 'poempost-fonts-v1';
 
 // Core app files cached right on install

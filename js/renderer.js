@@ -1,5 +1,5 @@
 /**
- * PoemPost Canvas Renderer
+ * KaviKanvas Canvas Renderer
  * ------------------------
  * Renders the final 1080x1350 (4:5) Instagram post on HTML5 Canvas.
  * Supports:
@@ -105,7 +105,7 @@ export function extractCroppedSample(imageEl, crop = { zoom: 1, panX: 0, panY: 0
 
 /**
  * Generates an offline procedural photographic canvas for "Try sample photo"
- * so a new user can explore PoemPost right away without selecting a file.
+ * so a new user can explore KaviKanvas right away without selecting a file.
  */
 export function createSampleSceneCanvas(scene) {
   const c = document.createElement('canvas');
@@ -339,7 +339,7 @@ function drawVignette(ctx, alpha, w, h) {
 }
 
 /**
- * Renders the complete PoemPost design onto `canvas`.
+ * Renders the complete KaviKanvas design onto `canvas`.
  * Works at any scale factor (e.g., 1080x1350 for final export, 270x338 for variant thumbs).
  */
 export function renderPost(canvas, {

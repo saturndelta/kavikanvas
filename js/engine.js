@@ -1,5 +1,5 @@
 /**
- * PoemPost Auto-Design Engine
+ * KaviKanvas Auto-Design Engine
  * ---------------------------
  * Pure, dependency-free algorithms for:
  *  1. Language & script detection (English, Hindi, Urdu RTL, Gujarati)

@@ -1,6 +1,6 @@
-# PoemPost
+# KaviKanvas
 
-PoemPost turns a photo and a poem into an Instagram-ready 4:5 image. It supports English, Hindi, Urdu, and Gujarati, and works offline after its first load.
+KaviKanvas turns a photo and a poem into an Instagram-ready 4:5 image. It supports English, Hindi, Urdu, and Gujarati, and works offline after its first load.
 
 ## Run locally
 
@@ -26,4 +26,4 @@ GitHub Actions then publishes the new version. Check the **Actions** tab for a s
 
 ## Privacy
 
-Photos and poem rendering stay on the device. AI mood and caption suggestions are optional; when explicitly requested, the poem and optional signature are sent to the configured PoemPost Worker. Photos are never sent.
+Photos and poem rendering stay on the device. AI mood and caption suggestions are optional; when explicitly requested, the poem and optional signature are sent to the configured Cloudflare Worker. Photos are never sent.

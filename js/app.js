@@ -1,5 +1,5 @@
 /**
- * PoemPost App Controller (Phase 1)
+ * KaviKanvas App Controller
  * ---------------------------------
  * Connects the mobile-first editor UI to the auto-design engine and
  * HTML5 Canvas renderer. Everything runs 100% locally in the browser.
@@ -435,7 +435,7 @@ function handlePhotoFile(file) {
 function makeFilename() {
   const d = new Date();
   const pad = (n) => String(n).padStart(2, '0');
-  return `poempost-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
+  return `kavikanvas-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
 }
 
 function triggerDownload(blob, filename) {
@@ -465,7 +465,7 @@ async function handleExportAndShare(preferShare = true) {
     if (preferShare && navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({
         files: [file],
-        title: 'PoemPost',
+        title: 'KaviKanvas',
         text: state.poemText,
       });
       showStatus('Shared! Ready to post on Instagram.');
@@ -982,7 +982,7 @@ function registerPWA() {
     const result = await state.deferredInstallPrompt.userChoice;
     if (result.outcome === 'accepted') {
       el.installBtn.hidden = true;
-      showStatus('PoemPost installed to your home screen!');
+      showStatus('KaviKanvas installed to your home screen!');
     }
     state.deferredInstallPrompt = null;
   });

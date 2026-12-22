@@ -1,7 +1,7 @@
 /**
- * PoemPost AI Worker Client (Phase 2)
+ * KaviKanvas AI Worker Client
  * -----------------------------------
- * Optional, strictly opt-in adapter for calling the PoemPost Cloudflare Worker.
+ * Optional, strictly opt-in adapter for calling the configured Cloudflare Worker.
  * - Never sends photos off-device — only poem text (and optional signature).
  * - Never stores or sends API keys from client code.
  * - Validates every response strictly so malformed payloads fail safely.
