@@ -205,13 +205,6 @@ export const SAMPLE_POEMS = [
   },
 ];
 
-// Phase 2 optional Cloudflare Worker endpoint (no secrets in client code!).
-// Leave blank to stay 100% offline, or set your deployed Worker URL, e.g.:
-// 'https://poempost-worker.<your-subdomain>.workers.dev'
-export const AI_WORKER_URL = 'https://poempost-worker.makepost.workers.dev';
-export const AI_WORKER_URL_STORAGE_KEY = 'poempost.aiWorkerUrl';
-export const AI_REQUEST_TIMEOUT_MS = 12000;
-
 // Clean fallback photo gradients used when user taps "Try sample photo"
 // (Generated locally on canvas — zero external network requests!)
 export const SAMPLE_SCENES = [

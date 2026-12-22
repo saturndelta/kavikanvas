@@ -6,7 +6,7 @@
  * like https://yourusername.github.io/kavikanvas/
  */
 
-const CACHE_VERSION = 'kavikanvas-v1';
+const CACHE_VERSION = 'kavikanvas-v2';
 const FONT_CACHE = 'poempost-fonts-v1';
 
 // Core app files cached right on install
@@ -16,7 +16,6 @@ const APP_SHELL = [
   './styles.css',
   './manifest.webmanifest',
   './js/config.js',
-  './js/ai.js',
   './js/engine.js',
   './js/renderer.js',
   './js/app.js',

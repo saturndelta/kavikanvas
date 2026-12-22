@@ -26,4 +26,4 @@ GitHub Actions then publishes the new version. Check the **Actions** tab for a s
 
 ## Privacy
 
-Photos and poem rendering stay on the device. AI mood and caption suggestions are optional; when explicitly requested, the poem and optional signature are sent to the configured Cloudflare Worker. Photos are never sent.
+Photos, poems, and rendering stay on the device. KaviKanvas makes no AI or Cloudflare requests.

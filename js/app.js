@@ -10,18 +10,9 @@ import {
   SAMPLE_POEMS,
   SAMPLE_SCENES,
   REGION_ANCHORS,
-  AI_WORKER_URL,
-  AI_WORKER_URL_STORAGE_KEY,
 } from './config.js';
 import {
-  normalizeWorkerUrl,
-  analyzePoemWithWorker,
-} from './ai.js';
-import {
   generateDesignVariants,
-  contrastRatio,
-  hexToRgb,
-  relativeLuminance,
   clamp,
 } from './engine.js';
 import {
@@ -52,9 +43,6 @@ const state = {
   isDragging: false,
   dragStart: { x: 0, y: 0, textX: 0.5, textY: 0.5, panX: 0, panY: 0 },
   deferredInstallPrompt: null,
-  workerUrl: '',
-  aiSuggestion: null,
-  aiLoading: false,
 };
 
 const measureFactory = makeMeasureFactory();
@@ -103,22 +91,6 @@ const el = {
   analysisOverlay: document.getElementById('analysisOverlay'),
   installBtn: document.getElementById('installBtn'),
   offlineBadge: document.getElementById('offlineBadge'),
-  aiSuggestBtn: document.getElementById('aiSuggestBtn'),
-  aiEndpointState: document.getElementById('aiEndpointState'),
-  aiResultCard: document.getElementById('aiResultCard'),
-  aiTheme: document.getElementById('aiTheme'),
-  aiSourceBadge: document.getElementById('aiSourceBadge'),
-  aiFontNote: document.getElementById('aiFontNote'),
-  aiPaletteDots: document.getElementById('aiPaletteDots'),
-  applyAiPaletteBtn: document.getElementById('applyAiPaletteBtn'),
-  aiCaption: document.getElementById('aiCaption'),
-  aiHashtags: document.getElementById('aiHashtags'),
-  copyAiCaptionBtn: document.getElementById('copyAiCaptionBtn'),
-  aiWarning: document.getElementById('aiWarning'),
-  aiSettings: document.getElementById('aiSettings'),
-  workerUrlInput: document.getElementById('workerUrlInput'),
-  saveWorkerUrlBtn: document.getElementById('saveWorkerUrlBtn'),
-  clearWorkerUrlBtn: document.getElementById('clearWorkerUrlBtn'),
 };
 
 // ---------------------------------------------------------------------------
@@ -362,7 +334,6 @@ function syncControlsFromStyle() {
   el.zoomVal.textContent = `${Number(state.crop.zoom).toFixed(1)}×`;
 
   const paletteHexes = [
-    ...(state.aiSuggestion?.palette?.colors || []),
     ...(state.analysis?.palette || []).map((c) => c.hex),
   ];
   buildSwatchRow(
@@ -758,201 +729,6 @@ function bindEvents() {
   });
 
   bindCanvasDrag();
-  bindAiEvents();
-}
-
-// ---------------------------------------------------------------------------
-// Phase 2: Optional Cloudflare Worker AI Suggestions
-// ---------------------------------------------------------------------------
-
-function loadStoredWorkerUrl() {
-  try {
-    const saved = localStorage.getItem(AI_WORKER_URL_STORAGE_KEY);
-    if (saved) return normalizeWorkerUrl(saved);
-  } catch {
-    // Ignore storage access errors in restricted/private contexts
-  }
-  return normalizeWorkerUrl(AI_WORKER_URL);
-}
-
-function saveStoredWorkerUrl(url) {
-  try {
-    if (url) localStorage.setItem(AI_WORKER_URL_STORAGE_KEY, url);
-    else localStorage.removeItem(AI_WORKER_URL_STORAGE_KEY);
-  } catch {
-    // Non-fatal
-  }
-}
-
-function updateAiEndpointUI() {
-  state.workerUrl = loadStoredWorkerUrl();
-  el.workerUrlInput.value = state.workerUrl;
-  if (state.workerUrl) {
-    let host = 'Worker set';
-    try {
-      host = new URL(state.workerUrl).hostname;
-    } catch {
-      // Keep fallback text
-    }
-    el.aiEndpointState.textContent = `Ready · ${host}`;
-  } else {
-    el.aiEndpointState.textContent = 'Offline mode (set URL below)';
-  }
-}
-
-function renderAiResultCard(suggestion) {
-  if (!suggestion) {
-    el.aiResultCard.hidden = true;
-    return;
-  }
-
-  el.aiTheme.textContent = suggestion.theme;
-  el.aiSourceBadge.textContent = suggestion.fallback ? 'Fallback' : 'Gemini AI';
-  el.aiSourceBadge.classList.toggle('badge-ok', !suggestion.fallback);
-
-  const fontReason = suggestion.fontSuggestion.reason ? ` — ${suggestion.fontSuggestion.reason}` : '';
-  el.aiFontNote.textContent = `Font: ${suggestion.fontSuggestion.family}${fontReason}`;
-
-  el.aiPaletteDots.innerHTML = '';
-  suggestion.palette.colors.forEach((hex) => {
-    const dot = document.createElement('span');
-    dot.className = 'palette-dot';
-    dot.style.backgroundColor = hex;
-    dot.title = hex;
-    el.aiPaletteDots.appendChild(dot);
-  });
-
-  el.aiCaption.textContent = suggestion.caption;
-  el.aiHashtags.textContent = suggestion.hashtags.join(' ');
-  el.aiWarning.textContent = suggestion.warning || '';
-  el.aiResultCard.hidden = false;
-}
-
-async function handleAiSuggest() {
-  if (state.aiLoading) return;
-  const activeUrl = state.workerUrl || normalizeWorkerUrl(el.workerUrlInput.value);
-  if (!activeUrl) {
-    el.aiSettings.open = true;
-    el.workerUrlInput.focus();
-    showStatus('Paste your Cloudflare Worker URL to enable AI suggestions.');
-    return;
-  }
-
-  state.aiLoading = true;
-  el.aiSuggestBtn.disabled = true;
-  el.aiSuggestBtn.textContent = 'Analyzing poem…';
-
-  try {
-    const result = await analyzePoemWithWorker({
-      poemText: state.poemText,
-      signature: state.signature,
-      workerUrl: activeUrl,
-    });
-
-    if (!result.ok) {
-      showStatus(result.error, 5000);
-      return;
-    }
-
-    const suggestion = result.data;
-    state.aiSuggestion = suggestion;
-    renderAiResultCard(suggestion);
-
-    // Apply validated font, accent color, and mood badge safely without hurting photo readability
-    if (state.style) {
-      const pickedFont = FONTS.find((f) => f.id === suggestion.fontSuggestion.family);
-      if (pickedFont && pickedFont.lang === state.style.langCode) {
-        state.style.fontFamily = pickedFont.id;
-        state.style.fontWeight = pickedFont.weight;
-        state.style.italic = state.style.italic && pickedFont.italicSupport;
-        await ensureFontLoaded(state.style.fontFamily, state.style.fontWeight, state.poemText);
-      }
-      state.style.accentColor = suggestion.palette.accent;
-      state.hasCustomized = true;
-
-      if (state.analysis) {
-        state.analysis.mood = {
-          mood: suggestion.mood,
-          label: suggestion.moodLabel,
-          matchedWords: state.analysis.mood.matchedWords || [],
-        };
-      }
-
-      syncControlsFromStyle();
-      updateInsightsUI();
-      drawMainCanvas();
-    }
-
-    showStatus(
-      suggestion.fallback
-        ? 'Worker returned fallback suggestion (offline mode).'
-        : `AI applied: ${suggestion.theme}`,
-      4500,
-    );
-  } finally {
-    state.aiLoading = false;
-    el.aiSuggestBtn.disabled = false;
-    el.aiSuggestBtn.textContent = '✨ AI suggest mood & caption';
-  }
-}
-
-function bindAiEvents() {
-  updateAiEndpointUI();
-
-  el.aiSuggestBtn.addEventListener('click', handleAiSuggest);
-
-  el.saveWorkerUrlBtn.addEventListener('click', () => {
-    const normalized = normalizeWorkerUrl(el.workerUrlInput.value);
-    if (!normalized) {
-      showStatus('Enter a valid https:// Worker URL (or http://localhost for local dev).', 4500);
-      return;
-    }
-    saveStoredWorkerUrl(normalized);
-    updateAiEndpointUI();
-    showStatus('Worker URL saved locally.');
-  });
-
-  el.clearWorkerUrlBtn.addEventListener('click', () => {
-    saveStoredWorkerUrl('');
-    updateAiEndpointUI();
-    state.aiSuggestion = null;
-    renderAiResultCard(null);
-    showStatus('Worker URL cleared — back to offline-only mode.');
-  });
-
-  el.applyAiPaletteBtn.addEventListener('click', () => {
-    if (!state.style || !state.aiSuggestion) return;
-    const { background, text, accent } = state.aiSuggestion.palette;
-    state.style.overlayType = 'glass-card';
-    state.style.overlayColor = background;
-    state.style.overlayAlpha = 0.88;
-    state.style.textColor = text;
-    state.style.accentColor = accent;
-    const bgRgb = hexToRgb(background);
-    const fgRgb = hexToRgb(text);
-    state.style.contrastRatio = Math.round(
-      contrastRatio(relativeLuminance(fgRgb.r, fgRgb.g, fgRgb.b), relativeLuminance(bgRgb.r, bgRgb.g, bgRgb.b)) * 10,
-    ) / 10;
-    state.hasCustomized = true;
-    syncControlsFromStyle();
-    updateInsightsUI();
-    drawMainCanvas();
-    showStatus('AI palette applied to card.');
-  });
-
-  el.copyAiCaptionBtn.addEventListener('click', async () => {
-    if (!state.aiSuggestion) return;
-    const fullCaption = [
-      state.aiSuggestion.caption,
-      state.aiSuggestion.hashtags.join(' '),
-    ].filter(Boolean).join('\n\n');
-    try {
-      await navigator.clipboard.writeText(fullCaption);
-      showStatus('AI caption & hashtags copied!');
-    } catch {
-      showStatus('Could not copy automatically — select the text above.');
-    }
-  });
 }
 
 function registerPWA() {

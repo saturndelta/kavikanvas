@@ -91,53 +91,6 @@
           />
         </div>
 
-        <!-- Optional Phase 2 AI Worker Suggestion (opt-in; poem text only) -->
-        <div class="ai-box" aria-label="Optional AI mood and caption assistant">
-          <div class="ai-head">
-            <button id="aiSuggestBtn" class="btn-secondary btn-sm ai-btn" type="button">
-              ✨ AI suggest mood &amp; caption
-            </button>
-            <span id="aiEndpointState" class="tiny-note">Offline mode</span>
-          </div>
-
-          <div id="aiResultCard" class="ai-result" hidden>
-            <div class="ai-result-top">
-              <strong id="aiTheme" class="ai-theme">—</strong>
-              <span id="aiSourceBadge" class="meta-badge">AI</span>
-            </div>
-            <p id="aiFontNote" class="tiny-note ai-note"></p>
-            <div class="ai-palette-row">
-              <div class="palette-dots" id="aiPaletteDots"></div>
-              <button id="applyAiPaletteBtn" class="btn-link" type="button">Apply AI card tint</button>
-            </div>
-            <p id="aiCaption" class="ai-caption"></p>
-            <p id="aiHashtags" class="ai-hashtags"></p>
-            <div class="ai-result-actions">
-              <button id="copyAiCaptionBtn" class="btn-link" type="button">Copy caption + hashtags</button>
-              <span id="aiWarning" class="tiny-note"></span>
-            </div>
-          </div>
-
-          <details class="ai-settings" id="aiSettings">
-            <summary>AI Worker settings (optional)</summary>
-            <div class="ai-settings-body">
-              <label class="field-label" for="workerUrlInput">Cloudflare Worker URL</label>
-              <input
-                id="workerUrlInput"
-                type="url"
-                class="text-input"
-                placeholder="https://poempost-worker.yourname.workers.dev"
-                autocomplete="off"
-                spellcheck="false"
-              />
-              <div class="ai-settings-actions">
-                <button id="saveWorkerUrlBtn" class="btn-secondary btn-sm" type="button">Save URL</button>
-                <button id="clearWorkerUrlBtn" class="btn-link" type="button">Clear</button>
-              </div>
-              <p class="tiny-note">Opt-in only: photos never leave your device. Only poem text is sent when you tap AI suggest.</p>
-            </div>
-          </details>
-        </div>
       </section>
 
       <!-- Column 2: Live Preview + Variants + Tweaks + Export -->
@@ -308,7 +261,7 @@
             </div>
             <div class="details-row">
               <span class="details-label">Privacy</span>
-              <span class="details-val">Photo never uploaded. Poem sent only if you tap AI suggest.</span>
+              <span class="details-val">Photos and poems stay on your device.</span>
             </div>
           </div>
         </details>
@@ -316,7 +269,7 @@
     </main>
 
     <footer class="footer">
-      <p>KaviKanvas · Photos always stay on your device. AI Worker is optional &amp; opt-in.</p>
+      <p>KaviKanvas · Photos and poems always stay on your device.</p>
     </footer>
   </div>
 
