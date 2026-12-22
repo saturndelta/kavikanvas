@@ -425,7 +425,7 @@ function loadHeicDecoder() {
 
   heicDecoderPromise = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = new URL('./vendor/heic2any.min.js', import.meta.url);
+    script.src = new URL('../vendor/heic2any.min.js', import.meta.url);
     script.async = true;
     script.onload = () => {
       if (typeof window.heic2any !== 'function') {
