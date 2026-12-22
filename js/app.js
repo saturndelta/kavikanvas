@@ -774,8 +774,8 @@ function bindEvents() {
       state.dragMode = btn.dataset.mode;
       document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
       el.dragHint.textContent = state.dragMode === 'text'
-        ? 'Drag to move · pinch to resize'
-        : 'Drag to pan · pinch to zoom';
+        ? 'Drag text · pinch to resize'
+        : 'Drag photo · pinch to zoom';
       el.dragHint.classList.remove('hidden');
     });
   });
