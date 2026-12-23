@@ -33,6 +33,7 @@ export const STYLES = [
     colorRule: 'wcag-region',
     effects: ['hairline'],
     overlay: 'region-gradient',
+    moods: ['calm', 'hopeful', 'nostalgic'],
   },
   {
     id: 'cinema',
@@ -45,6 +46,7 @@ export const STYLES = [
     colorRule: 'wcag-region',
     effects: ['corner-marks', 'quote'],
     overlay: 'cinematic-scrim',
+    moods: ['dark', 'romantic', 'sad'],
   },
   {
     id: 'frame',
@@ -57,6 +59,7 @@ export const STYLES = [
     colorRule: 'card-contrast',
     effects: ['inset-border', 'diamond'],
     overlay: 'glass-card',
+    moods: ['calm', 'nostalgic', 'hopeful'],
   },
   {
     id: 'polaroid',
@@ -69,6 +72,7 @@ export const STYLES = [
     colorRule: 'dark-on-paper',
     effects: ['polaroid-frame'],
     overlay: 'none',
+    moods: ['nostalgic', 'playful', 'romantic'],
   },
   {
     id: 'neon',
@@ -81,6 +85,7 @@ export const STYLES = [
     colorRule: 'neon-contrast',
     effects: ['neon-glow'],
     overlay: 'region-gradient',
+    moods: ['bold', 'playful', 'dark'],
   },
   {
     id: 'split',
@@ -93,6 +98,7 @@ export const STYLES = [
     colorRule: 'split-panel',
     effects: ['split-divider'],
     overlay: 'none',
+    moods: ['bold', 'calm', 'hopeful'],
   },
   {
     id: 'glass',
@@ -105,6 +111,7 @@ export const STYLES = [
     colorRule: 'frosted-contrast',
     effects: ['frosted-glass'],
     overlay: 'frosted-glass',
+    moods: ['calm', 'dark', 'romantic'],
   },
   {
     id: 'stacked',
@@ -117,6 +124,7 @@ export const STYLES = [
     colorRule: 'wcag-region',
     effects: ['stacked-words'],
     overlay: 'region-gradient',
+    moods: ['bold', 'playful', 'dark'],
   },
   {
     id: 'typewriter',
@@ -129,6 +137,7 @@ export const STYLES = [
     colorRule: 'paper-strip',
     effects: ['paper-strip', 'letter-jitter'],
     overlay: 'none',
+    moods: ['nostalgic', 'calm', 'sad'],
   },
   {
     id: 'subtitle',
@@ -141,6 +150,7 @@ export const STYLES = [
     colorRule: 'wcag-region',
     effects: ['letterbox-bars'],
     overlay: 'cinematic-scrim',
+    moods: ['sad', 'dark', 'romantic'],
   },
   {
     id: 'film-strip',
@@ -153,6 +163,7 @@ export const STYLES = [
     colorRule: 'wcag-region',
     effects: ['sprocket-holes', 'film-grain', 'warm-tint'],
     overlay: 'region-gradient',
+    moods: ['nostalgic', 'bold', 'calm'],
   },
   {
     id: 'magazine',
@@ -165,6 +176,7 @@ export const STYLES = [
     colorRule: 'wcag-region',
     effects: ['magazine-masthead', 'magazine-hierarchy'],
     overlay: 'region-gradient',
+    moods: ['bold', 'playful', 'hopeful'],
   },
   {
     id: 'vertical-right',
@@ -177,6 +189,7 @@ export const STYLES = [
     colorRule: 'wcag-region',
     effects: ['vertical-rule'],
     overlay: 'none',
+    moods: ['bold', 'dark', 'calm'],
   },
   {
     id: 'torn-paper',
@@ -189,6 +202,7 @@ export const STYLES = [
     colorRule: 'dark-on-paper',
     effects: ['torn-paper'],
     overlay: 'none',
+    moods: ['nostalgic', 'calm', 'romantic'],
   },
   {
     id: 'sticky-note',
@@ -201,6 +215,7 @@ export const STYLES = [
     colorRule: 'dark-on-paper',
     effects: ['sticky-note'],
     overlay: 'none',
+    moods: ['playful', 'hopeful', 'romantic'],
   },
   {
     id: 'chalkboard',
@@ -213,6 +228,7 @@ export const STYLES = [
     colorRule: 'chalk-contrast',
     effects: ['chalkboard-panel'],
     overlay: 'none',
+    moods: ['bold', 'dark', 'calm'],
   },
   {
     id: 'gold-foil',
@@ -225,6 +241,7 @@ export const STYLES = [
     colorRule: 'metallic-gold',
     effects: ['gold-foil'],
     overlay: 'dark-wash',
+    moods: ['romantic', 'bold', 'nostalgic'],
   },
   {
     id: 'duotone',
@@ -237,6 +254,7 @@ export const STYLES = [
     colorRule: 'light-duotone',
     effects: ['duotone-photo'],
     overlay: 'dark-wash',
+    moods: ['dark', 'nostalgic', 'bold'],
   },
   {
     id: 'outline',
@@ -249,6 +267,7 @@ export const STYLES = [
     colorRule: 'outlined-contrast',
     effects: ['outline-type'],
     overlay: 'region-gradient',
+    moods: ['bold', 'dark', 'calm'],
   },
   {
     id: 'highlight-marker',
@@ -261,6 +280,7 @@ export const STYLES = [
     colorRule: 'dark-on-marker',
     effects: ['highlight-marker'],
     overlay: 'none',
+    moods: ['playful', 'hopeful', 'bold'],
   },
   {
     id: 'circle-frame',
@@ -273,6 +293,7 @@ export const STYLES = [
     colorRule: 'light-on-dark',
     effects: ['circle-accent'],
     overlay: 'none',
+    moods: ['calm', 'romantic', 'nostalgic'],
   },
   {
     id: 'window-arch',
@@ -285,6 +306,7 @@ export const STYLES = [
     colorRule: 'dark-on-paper',
     effects: ['arch-window-frame'],
     overlay: 'none',
+    moods: ['calm', 'hopeful', 'nostalgic'],
   },
   {
     id: 'vintage-postcard',
@@ -297,6 +319,72 @@ export const STYLES = [
     colorRule: 'dark-on-paper',
     effects: ['postcard-frame'],
     overlay: 'glass-card',
+    moods: ['nostalgic', 'romantic', 'sad'],
+  },
+  {
+    id: 'newspaper',
+    name: 'Newspaper',
+    layout: 'newspaper-page',
+    font: 'serif',
+    sizeRule: 'newspaper-columns',
+    case: 'preserve',
+    align: 'center',
+    colorRule: 'ink-on-newsprint',
+    effects: ['newspaper-columns'],
+    overlay: 'none',
+    moods: ['calm', 'nostalgic', 'hopeful'],
+  },
+  {
+    id: 'blurred-backdrop',
+    name: 'Blurred Backdrop',
+    layout: 'blurred-backdrop-card',
+    font: 'mood-match',
+    sizeRule: 'fit-caption',
+    case: 'preserve',
+    align: 'center',
+    colorRule: 'light-on-dark',
+    effects: ['sharp-photo-card'],
+    overlay: 'none',
+    moods: ['dark', 'romantic', 'sad'],
+  },
+  {
+    id: 'shadow-long',
+    name: 'Shadow Long',
+    layout: 'long-shadow-flat',
+    font: 'bold-sans',
+    sizeRule: 'fit-region',
+    case: 'preserve',
+    align: 'center',
+    colorRule: 'light-on-flat',
+    effects: ['long-shadow'],
+    overlay: 'flat-color',
+    moods: ['bold', 'dark', 'playful'],
+  },
+  {
+    id: 'double-exposure',
+    name: 'Double Exposure',
+    layout: 'double-exposure-type',
+    font: 'bold-sans',
+    sizeRule: 'giant-mask',
+    case: 'preserve',
+    align: 'center',
+    colorRule: 'photo-in-type',
+    effects: ['double-exposure-mask'],
+    overlay: 'none',
+    moods: ['romantic', 'dark', 'nostalgic'],
+  },
+  {
+    id: 'poster-frame',
+    name: 'Poster Frame',
+    layout: 'poster-footer',
+    font: 'mood-match',
+    sizeRule: 'small-caps-footer',
+    case: 'preserve',
+    align: 'center',
+    colorRule: 'dark-on-paper',
+    effects: ['poster-border'],
+    overlay: 'none',
+    moods: ['bold', 'nostalgic', 'hopeful'],
   },
 ];
 
@@ -323,10 +411,11 @@ export async function ensureFontLoaded(fontFamily, weight = 400, sampleText = 'P
 export function buildFontString(style, sizePx) {
   const lang = LANGUAGES[style.langCode] || LANGUAGES.en;
   const fontMeta = FONTS.find((f) => f.id === style.fontFamily);
-  const weight = fontMeta ? fontMeta.weight : (style.fontWeight || 500);
+  const weight = style.forceWeight || (fontMeta ? fontMeta.weight : (style.fontWeight || 500));
   const italic = style.italic && (style.forceItalic || !fontMeta || fontMeta.italicSupport) ? 'italic ' : '';
+  const smallCaps = style.smallCaps ? 'small-caps ' : '';
   const family = style.fontFamily === 'monospace' ? 'monospace' : `"${style.fontFamily}"`;
-  return `${italic}${weight} ${Math.round(sizePx)}px ${family}, ${lang.fallbackStack}`;
+  return `${italic}${smallCaps}${weight} ${Math.round(sizePx)}px ${family}, ${lang.fallbackStack}`;
 }
 
 /**
@@ -601,6 +690,12 @@ function drawOverlay(ctx, style, w, h, blockBounds, photo) {
 
   const rgb = hexToRgb(style.overlayColor || '#120f17');
 
+  if (style.overlayType === 'flat-color') {
+    ctx.fillStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
+    ctx.fillRect(0, 0, w, h);
+    return;
+  }
+
   if (style.overlayType === 'dark-wash') {
     ctx.fillStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
     ctx.fillRect(0, 0, w, h);
@@ -735,11 +830,26 @@ function drawPhotoToRect(ctx, image, crop, rect, photoFilter = 'none') {
   ctx.restore();
 }
 
+function getCanvasPixelScale(ctx) {
+  if (typeof ctx.getTransform !== 'function') return { x: 1, y: 1 };
+  const transform = ctx.getTransform();
+  return {
+    x: Math.max(0.01, Math.min(1, Math.hypot(transform.a, transform.b) || 1)),
+    y: Math.max(0.01, Math.min(1, Math.hypot(transform.c, transform.d) || 1)),
+  };
+}
+
 function drawDuotonePhoto(ctx, image, crop, rect, style) {
+  const scale = getCanvasPixelScale(ctx);
+  const pixelWidth = Math.max(1, Math.round(rect.width * scale.x));
+  const pixelHeight = Math.max(1, Math.round(rect.height * scale.y));
   const offscreen = document.createElement('canvas');
-  offscreen.width = rect.width;
-  offscreen.height = rect.height;
+  offscreen.width = pixelWidth;
+  offscreen.height = pixelHeight;
   const offscreenContext = offscreen.getContext('2d', { willReadFrequently: true });
+  if (typeof offscreenContext.scale === 'function') {
+    offscreenContext.scale(pixelWidth / rect.width, pixelHeight / rect.height);
+  }
   drawPhotoToRect(
     offscreenContext,
     image,
@@ -748,7 +858,7 @@ function drawDuotonePhoto(ctx, image, crop, rect, style) {
     'monochrome',
   );
 
-  const pixels = offscreenContext.getImageData(0, 0, rect.width, rect.height);
+  const pixels = offscreenContext.getImageData(0, 0, pixelWidth, pixelHeight);
   const shadow = hexToRgb(style.duotoneShadow || '#17334A');
   const highlight = hexToRgb(style.duotoneHighlight || '#DFA66A');
   for (let i = 0; i < pixels.data.length; i += 4) {
@@ -765,7 +875,112 @@ function drawDuotonePhoto(ctx, image, crop, rect, style) {
   ctx.drawImage(offscreen, rect.x, rect.y, rect.width, rect.height);
 }
 
+function drawDoubleExposureMask(ctx, photo, lines, textFontStyle, style, fontSize, lineStep, x, y, align, w, h) {
+  const scale = getCanvasPixelScale(ctx);
+  const mask = document.createElement('canvas');
+  mask.width = Math.max(1, Math.round(w * scale.x));
+  mask.height = Math.max(1, Math.round(h * scale.y));
+  const maskContext = mask.getContext('2d');
+  if (typeof maskContext.scale === 'function') {
+    maskContext.scale(mask.width / w, mask.height / h);
+  }
+  maskContext.direction = style.dir === 'rtl' ? 'rtl' : 'ltr';
+  maskContext.font = buildFontString(textFontStyle, fontSize);
+  maskContext.fillStyle = '#FFFFFF';
+  maskContext.textAlign = align;
+  maskContext.textBaseline = 'top';
+  let cursorY = y;
+  lines.forEach((line) => {
+    if (!line) {
+      cursorY += lineStep * 0.55;
+      return;
+    }
+    maskContext.fillText(line, x, cursorY);
+    cursorY += lineStep;
+  });
+  maskContext.globalCompositeOperation = 'source-in';
+  maskContext.filter = 'brightness(0.24) saturate(0.8)';
+  drawPhotoToRect(maskContext, photo.image, photo.crop, { x: 0, y: 0, width: w, height: h });
+  maskContext.filter = 'none';
+  maskContext.globalCompositeOperation = 'source-over';
+  ctx.drawImage(mask, 0, 0, w, h);
+  return cursorY;
+}
+
 function drawPhotoLayout(ctx, photo, style, layout, w, h) {
+  if (layout === 'newspaper-page') {
+    ctx.fillStyle = style.paperColor || '#F2EEE5';
+    ctx.fillRect(0, 0, w, h);
+    const imageRect = { x: 64, y: 72, width: w - 128, height: 286 };
+    drawPhotoToRect(ctx, photo.image, photo.crop, imageRect, 'monochrome');
+    return {
+      imageRect,
+      textRect: { x: 82, y: 394, width: w - 164, height: h - 478 },
+    };
+  }
+
+  if (layout === 'blurred-backdrop-card') {
+    ctx.fillStyle = style.backgroundColor || '#12151C';
+    ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.filter = 'blur(32px) brightness(0.42)';
+    drawPhotoToRect(ctx, photo.image, photo.crop, { x: -48, y: -48, width: w + 96, height: h + 96 });
+    ctx.restore();
+    ctx.fillStyle = 'rgba(8, 10, 15, 0.3)';
+    ctx.fillRect(0, 0, w, h);
+
+    const card = { x: 170, y: 70, width: 740, height: 670 };
+    const imageRect = { x: card.x + 18, y: card.y + 18, width: card.width - 36, height: card.height - 36 };
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+    ctx.shadowBlur = 36;
+    ctx.shadowOffsetY = 16;
+    roundedRect(ctx, card.x, card.y, card.width, card.height, 22);
+    ctx.fillStyle = style.cardColor || '#F6F3ED';
+    ctx.fill();
+    ctx.restore();
+    ctx.save();
+    roundedRect(ctx, imageRect.x, imageRect.y, imageRect.width, imageRect.height, 14);
+    ctx.clip();
+    drawPhotoToRect(ctx, photo.image, photo.crop, imageRect, style.photoFilter);
+    ctx.restore();
+    return {
+      card,
+      imageRect,
+      textRect: { x: 96, y: 820, width: w - 192, height: 440 },
+    };
+  }
+
+  if (layout === 'double-exposure-type') {
+    ctx.fillStyle = style.backgroundColor || '#E1DDD5';
+    ctx.fillRect(0, 0, w, h);
+    ctx.save();
+    ctx.globalAlpha = 0.18;
+    drawPhotoToRect(ctx, photo.image, photo.crop, { x: 0, y: 0, width: w, height: h });
+    ctx.restore();
+    return {
+      textRect: { x: 70, y: 140, width: w - 140, height: h - 280 },
+    };
+  }
+
+  if (layout === 'poster-footer') {
+    ctx.fillStyle = style.footerColor || '#F5F1E9';
+    ctx.fillRect(0, 0, w, h);
+    const imageRect = { x: 90, y: 86, width: w - 180, height: 930 };
+    ctx.save();
+    ctx.shadowColor = 'rgba(24, 20, 15, 0.22)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 10;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(imageRect.x - 22, imageRect.y - 22, imageRect.width + 44, imageRect.height + 44);
+    ctx.restore();
+    drawPhotoToRect(ctx, photo.image, photo.crop, imageRect, style.photoFilter);
+    return {
+      imageRect,
+      textRect: { x: 110, y: 1070, width: w - 220, height: 240 },
+    };
+  }
+
   if (layout === 'circle-photo') {
     ctx.fillStyle = style.backgroundColor || '#18212B';
     ctx.fillRect(0, 0, w, h);
@@ -950,6 +1165,16 @@ function drawPhotoLayout(ctx, photo, style, layout, w, h) {
       },
     };
   }
+  if (layout === 'long-shadow-flat') {
+    return {
+      textRect: {
+        x: 92,
+        y: SAFE_PADDING_Y,
+        width: w - 184,
+        height: h - SAFE_PADDING_Y * 2,
+      },
+    };
+  }
   if (layout === 'neon-centered') {
     return {
       textRect: {
@@ -1017,6 +1242,8 @@ export function renderStyle(ctx, photo, poem, style) {
   const isMagazine = effects.has('magazine-hierarchy');
   const isVertical = config.layout === 'vertical-right';
   const isStickyNote = config.layout === 'sticky-note';
+  const isNewspaper = config.layout === 'newspaper-page';
+  const isDoubleExposure = config.layout === 'double-exposure-type';
 
   if (style.graphicStyle !== undefined) {
     graphicEffects.forEach((effect) => effects.delete(effect));
@@ -1056,8 +1283,15 @@ export function renderStyle(ctx, photo, poem, style) {
     'circle-photo',
     'arch-window',
     'vintage-postcard',
+    'newspaper-page',
+    'blurred-backdrop-card',
+    'long-shadow-flat',
+    'double-exposure-type',
+    'poster-footer',
   ];
-  const maxTextWidth = isVertical
+  const maxTextWidth = isNewspaper
+    ? (textRect.width - 64) / 2
+    : isVertical
     ? H - SAFE_PADDING_Y * 2
     : isCard
       ? W * 0.72
@@ -1073,6 +1307,9 @@ export function renderStyle(ctx, photo, poem, style) {
     subtitle: 30,
     'cover-hierarchy': 38,
     'vertical-fit': 40,
+    'newspaper-columns': 34,
+    'giant-mask': 92,
+    'small-caps-footer': 30,
   };
   let fontSize = clamp(
     Number(style.fontSize) || fontSizeFallbacks[config.sizeRule] || 44,
@@ -1104,12 +1341,30 @@ export function renderStyle(ctx, photo, poem, style) {
   let sigSpace;
   let headlineFontSize;
   let magazineBodySize;
+  let newspaperHeadline;
+  let newspaperBodyPoem = '';
+  let newspaperHeadlineLines = [];
+  let newspaperBodyLines = [];
+  let newspaperColumns = [[], []];
+  let newspaperHeadlineFontSize;
+  let newspaperHeadlineHeight;
+  let newspaperBodyHeight;
   const textFontStyle = {
     ...style,
-    fontFamily: ['mood-match', 'handwritten', 'chalk', 'bold-sans'].includes(config.font)
+    forceWeight: config.font === 'bold-sans' && style.id !== 'duotone' ? 700 : style.forceWeight,
+    smallCaps: config.sizeRule === 'small-caps-footer',
+    fontFamily: ['mood-match', 'handwritten', 'chalk', 'bold-sans', 'serif'].includes(config.font)
       ? style.fontFamily
       : config.font,
   };
+
+  if (isNewspaper) {
+    const poemLines = displayPoem.split('\n');
+    const headlineIndex = poemLines.findIndex((line) => line.trim());
+    newspaperHeadline = headlineIndex < 0 ? '' : poemLines.splice(headlineIndex, 1)[0].trim();
+    while (poemLines.length && !poemLines[0].trim()) poemLines.shift();
+    newspaperBodyPoem = poemLines.join('\n');
+  }
 
   const measureBlock = () => {
     lineStep = fontSize * lineHeightMul;
@@ -1119,32 +1374,72 @@ export function renderStyle(ctx, photo, poem, style) {
     headlineFontSize = Math.min(96, Math.max(fontSize * 1.65, 48));
     magazineBodySize = Math.max(22, fontSize * 0.68);
     ctx.direction = style.dir === 'rtl' ? 'rtl' : 'ltr';
-    ctx.font = buildFontString(textFontStyle, isMagazine ? magazineBodySize : fontSize);
-    lines = isStacked
-      ? (displayPoem.match(/\S+/gu) || [])
-      : wrapPoemLines(displayPoem, (str) => ctx.measureText(str).width, maxTextWidth);
-
-    maxLineWidth = 0;
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      if (line === '') continue;
-      if (isMagazine) {
-        ctx.font = buildFontString(textFontStyle, i === 0 ? headlineFontSize : magazineBodySize);
-      }
-      maxLineWidth = Math.max(maxLineWidth, ctx.measureText(line).width);
+    if (isNewspaper) {
+      newspaperHeadlineFontSize = Math.min(74, Math.max(44, fontSize * 1.62));
+      ctx.font = buildFontString({ ...textFontStyle, forceWeight: 700 }, newspaperHeadlineFontSize);
+      newspaperHeadlineLines = wrapPoemLines(
+        newspaperHeadline,
+        (str) => ctx.measureText(str).width,
+        textRect.width,
+      );
+      ctx.font = buildFontString(textFontStyle, fontSize);
+      newspaperBodyLines = wrapPoemLines(
+        newspaperBodyPoem,
+        (str) => ctx.measureText(str).width,
+        maxTextWidth - 30,
+      );
+      const splitIndex = Math.ceil(newspaperBodyLines.length / 2);
+      newspaperColumns = style.dir === 'rtl'
+        ? [newspaperBodyLines.slice(splitIndex), newspaperBodyLines.slice(0, splitIndex)]
+        : [newspaperBodyLines.slice(0, splitIndex), newspaperBodyLines.slice(splitIndex)];
+      lines = [...newspaperHeadlineLines, ...newspaperBodyLines];
+    } else {
+      ctx.font = buildFontString(textFontStyle, isMagazine ? magazineBodySize : fontSize);
+      lines = isStacked
+        ? (displayPoem.match(/\S+/gu) || [])
+        : wrapPoemLines(displayPoem, (str) => ctx.measureText(str).width, maxTextWidth);
     }
 
-    linesHeight = 0;
-    lines.forEach((line, i) => {
-      if (line === '') linesHeight += stanzaGap;
-      else if (isMagazine) {
-        linesHeight += (i === 0 ? headlineFontSize : magazineBodySize) * lineHeightMul;
+    maxLineWidth = 0;
+    if (isNewspaper) {
+      ctx.font = buildFontString(textFontStyle, fontSize);
+      for (const line of newspaperBodyLines) {
+        if (line) maxLineWidth = Math.max(maxLineWidth, ctx.measureText(line).width);
       }
-      else if (i === lines.length - 1 && !isStacked) linesHeight += fontSize * 1.15;
-      else linesHeight += lineStep;
-    });
-    blockH = linesHeight + ornamentSpace + sigSpace;
-    blockW = Math.min(maxTextWidth, Math.max(maxLineWidth, 260));
+    } else {
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (line === '') continue;
+        if (isMagazine) {
+          ctx.font = buildFontString(textFontStyle, i === 0 ? headlineFontSize : magazineBodySize);
+        }
+        maxLineWidth = Math.max(maxLineWidth, ctx.measureText(line).width);
+      }
+    }
+
+    if (isNewspaper) {
+      newspaperHeadlineHeight = newspaperHeadlineLines.length * newspaperHeadlineFontSize * lineHeightMul;
+      const columnHeight = (column) => column.reduce(
+        (height, line) => height + (line ? lineStep : stanzaGap),
+        0,
+      );
+      newspaperBodyHeight = Math.max(columnHeight(newspaperColumns[0]), columnHeight(newspaperColumns[1]));
+      linesHeight = newspaperHeadlineHeight + 40 + newspaperBodyHeight;
+      blockH = linesHeight + sigSpace;
+      blockW = textRect.width;
+    } else {
+      linesHeight = 0;
+      lines.forEach((line, i) => {
+        if (line === '') linesHeight += stanzaGap;
+        else if (isMagazine) {
+          linesHeight += (i === 0 ? headlineFontSize : magazineBodySize) * lineHeightMul;
+        }
+        else if (i === lines.length - 1 && !isStacked) linesHeight += fontSize * 1.15;
+        else linesHeight += lineStep;
+      });
+      blockH = linesHeight + ornamentSpace + sigSpace;
+      blockW = Math.min(maxTextWidth, Math.max(maxLineWidth, 260));
+    }
   };
 
   measureBlock();
@@ -1180,6 +1475,11 @@ export function renderStyle(ctx, photo, poem, style) {
     'circle-photo',
     'arch-window',
     'vintage-postcard',
+    'newspaper-page',
+    'blurred-backdrop-card',
+    'long-shadow-flat',
+    'double-exposure-type',
+    'poster-footer',
   ].includes(config.layout);
   const desiredCenterX = centeredLayout ? textRect.x + textRect.width / 2 : W * (style.textX ?? 0.5);
   const desiredCenterY = centeredLayout ? textRect.y + textRect.height / 2 : H * (style.textY ?? 0.5);
@@ -1215,6 +1515,8 @@ export function renderStyle(ctx, photo, poem, style) {
   let neonGlow = false;
   let goldFoil = false;
   let outlineText = false;
+  let longShadow = false;
+  let doubleExposure = false;
   ctx.fillStyle = style.accentColor || '#e8c493';
   ctx.strokeStyle = style.accentColor || '#e8c493';
 
@@ -1443,6 +1745,59 @@ export function renderStyle(ctx, photo, poem, style) {
         ctx.restore();
         break;
       }
+      case 'newspaper-columns': {
+        const rect = layoutParts.textRect;
+        const headlineBottom = blockBounds.topY + newspaperHeadlineHeight;
+        const bodyTop = headlineBottom + 28;
+        const columnMiddle = rect.x + rect.width / 2;
+        ctx.save();
+        ctx.strokeStyle = style.ruleColor || '#655E53';
+        ctx.globalAlpha = 0.68;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(rect.x, blockBounds.topY - 10);
+        ctx.lineTo(rect.x + rect.width, blockBounds.topY - 10);
+        ctx.moveTo(rect.x, headlineBottom + 12);
+        ctx.lineTo(rect.x + rect.width, headlineBottom + 12);
+        ctx.moveTo(columnMiddle, bodyTop);
+        ctx.lineTo(columnMiddle, bodyTop + newspaperBodyHeight);
+        ctx.moveTo(rect.x, bodyTop + newspaperBodyHeight + 10);
+        ctx.lineTo(rect.x + rect.width, bodyTop + newspaperBodyHeight + 10);
+        ctx.stroke();
+        ctx.restore();
+        break;
+      }
+      case 'sharp-photo-card': {
+        const card = layoutParts.card;
+        ctx.save();
+        roundedRect(ctx, card.x, card.y, card.width, card.height, 22);
+        ctx.strokeStyle = style.accentColor || '#F5F1E8';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+        break;
+      }
+      case 'long-shadow':
+        longShadow = true;
+        break;
+      case 'double-exposure-mask':
+        doubleExposure = true;
+        break;
+      case 'poster-border': {
+        const rect = layoutParts.imageRect;
+        ctx.save();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 34;
+        ctx.strokeRect(rect.x, rect.y, rect.width, rect.height);
+        ctx.strokeStyle = style.accentColor || '#80745F';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(108, 1045);
+        ctx.lineTo(W - 108, 1045);
+        ctx.stroke();
+        ctx.restore();
+        break;
+      }
       case 'letterbox-bars': {
         const barHeight = Math.round(H * 0.09);
         ctx.save();
@@ -1519,6 +1874,12 @@ export function renderStyle(ctx, photo, poem, style) {
     ctx.shadowBlur = 14;
     ctx.shadowOffsetY = 2;
   }
+  if (longShadow) {
+    ctx.shadowColor = 'rgba(5, 8, 14, 0.76)';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetX = 38;
+    ctx.shadowOffsetY = 44;
+  }
 
   if (goldFoil) {
     const foil = ctx.createLinearGradient(
@@ -1549,7 +1910,51 @@ export function renderStyle(ctx, photo, poem, style) {
     ctx.translate(-blockBounds.centerX, -blockBounds.centerY);
   }
 
-  if (isVertical) {
+  if (isNewspaper) {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.direction = style.dir === 'rtl' ? 'rtl' : 'ltr';
+    ctx.font = buildFontString({ ...textFontStyle, forceWeight: 700 }, newspaperHeadlineFontSize);
+    let headlineY = blockBounds.topY;
+    for (const line of newspaperHeadlineLines) {
+      ctx.fillText(line, textRect.x + textRect.width / 2, headlineY);
+      headlineY += newspaperHeadlineFontSize * lineHeightMul;
+    }
+
+    const bodyY = blockBounds.topY + newspaperHeadlineHeight + 28;
+    const columnWidth = (textRect.width - 64) / 2;
+    ctx.font = buildFontString(textFontStyle, fontSize);
+    ctx.textAlign = style.dir === 'rtl' ? 'right' : 'left';
+    newspaperColumns.forEach((column, index) => {
+      const columnX = textRect.x + index * (columnWidth + 64);
+      const anchorX = style.dir === 'rtl' ? columnX + columnWidth - 16 : columnX + 16;
+      let columnY = bodyY;
+      column.forEach((line) => {
+        if (!line) {
+          columnY += stanzaGap;
+          return;
+        }
+        ctx.fillText(line, anchorX, columnY);
+        columnY += lineStep;
+      });
+    });
+    cursorY = bodyY + newspaperBodyHeight;
+  } else if (isDoubleExposure) {
+    cursorY = drawDoubleExposureMask(
+      ctx,
+      photo,
+      lines,
+      textFontStyle,
+      style,
+      fontSize,
+      lineStep,
+      textAnchorX,
+      blockBounds.topY,
+      align,
+      W,
+      H,
+    );
+  } else if (isVertical) {
     ctx.save();
     ctx.translate(W - 100 - blockH / 2, H / 2);
     ctx.rotate(Math.PI / 2);

@@ -1505,6 +1505,163 @@ export function generateDesignVariants({
     photoFilter: 'postcard-warm',
   };
 
+  const newspaperFont = pickFontForVariant(lang.code, moodInfo.mood, 'editorial');
+  const newspaperText = '#28251F';
+  const newspaperPaper = '#F2EEE5';
+  const newspaperContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(newspaperText))),
+    relativeLuminance(...Object.values(hexToRgb(newspaperPaper))),
+  );
+  const newspaper = {
+    ...editorial,
+    id: 'newspaper',
+    name: 'Newspaper',
+    tagline: 'Two columns · Grayscale photo',
+    fontFamily: newspaperFont.id,
+    fontWeight: newspaperFont.weight,
+    fontSize: Math.max(26, Math.min(editorialFit.fontSize, 34)),
+    lineHeight: lang.lineHeight,
+    align: 'center',
+    textColor: newspaperText,
+    paperColor: newspaperPaper,
+    ruleColor: '#655E53',
+    isLightText: false,
+    overlayType: 'none',
+    overlayColor: newspaperPaper,
+    overlayAlpha: 0,
+    contrastRatio: Math.round(newspaperContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'monochrome',
+  };
+
+  const backdropColor = '#12151C';
+  const backdropText = '#F8F5EF';
+  const backdropContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(backdropText))),
+    relativeLuminance(...Object.values(hexToRgb(backdropColor))),
+  );
+  const blurredBackdrop = {
+    ...cinema,
+    id: 'blurred-backdrop',
+    name: 'Blurred Backdrop',
+    tagline: 'Dim blur · Sharp photo card',
+    fontSize: Math.min(cinemaFit.fontSize, 40),
+    lineHeight: lang.lineHeight,
+    align: 'center',
+    textColor: backdropText,
+    backgroundColor: backdropColor,
+    cardColor: '#F6F3ED',
+    isLightText: true,
+    overlayType: 'none',
+    overlayColor: backdropColor,
+    overlayAlpha: 0,
+    contrastRatio: Math.round(backdropContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.78,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const shadowOverlay = '#1B2335';
+  const shadowOverlayAlpha = 0.84;
+  const shadowText = '#FFFFFF';
+  const shadowLongContrast = contrastOnBrightPhoto(
+    shadowText,
+    shadowOverlay,
+    shadowOverlayAlpha,
+  );
+  const shadowLongFont = pickFontForVariant(lang.code, moodInfo.mood, 'frame');
+  const shadowLong = {
+    ...cinema,
+    id: 'shadow-long',
+    name: 'Shadow Long',
+    tagline: 'Bold type · Diagonal long shadow',
+    fontFamily: shadowLongFont.id,
+    fontWeight: 700,
+    fontSize: Math.min(cinemaFit.fontSize, 58),
+    lineHeight: lang.lineHeight,
+    align: 'center',
+    textColor: shadowText,
+    isLightText: true,
+    overlayType: 'flat-color',
+    overlayColor: shadowOverlay,
+    overlayAlpha: shadowOverlayAlpha,
+    contrastRatio: Math.round(shadowLongContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const exposureFont = pickFontForVariant(lang.code, moodInfo.mood, 'frame');
+  const exposureBackground = '#E1DDD5';
+  const exposureText = '#505050';
+  const exposureContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(exposureText))),
+    relativeLuminance(...Object.values(hexToRgb(exposureBackground))),
+  );
+  const doubleExposure = {
+    ...editorial,
+    id: 'double-exposure',
+    name: 'Double Exposure',
+    tagline: 'Photo-filled giant type · Soft wash',
+    fontFamily: exposureFont.id,
+    fontWeight: 700,
+    fontSize: Math.max(64, Math.min(editorialFit.fontSize * 1.55, 104)),
+    lineHeight: lang.code === 'en' ? 1.16 : lang.lineHeight,
+    align: 'center',
+    textColor: exposureText,
+    backgroundColor: exposureBackground,
+    isLightText: false,
+    overlayType: 'none',
+    overlayColor: exposureBackground,
+    overlayAlpha: 0,
+    contrastRatio: Math.round(exposureContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const posterText = '#30291F';
+  const posterPaper = '#F5F1E9';
+  const posterContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(posterText))),
+    relativeLuminance(...Object.values(hexToRgb(posterPaper))),
+  );
+  const posterFrame = {
+    ...editorial,
+    id: 'poster-frame',
+    name: 'Poster Frame',
+    tagline: 'Thick white frame · Small-caps footer',
+    fontSize: 30,
+    lineHeight: lang.lineHeight,
+    align: 'center',
+    textColor: posterText,
+    footerColor: posterPaper,
+    isLightText: false,
+    overlayType: 'none',
+    overlayColor: posterPaper,
+    overlayAlpha: 0,
+    contrastRatio: Math.round(posterContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.88,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
   return {
     analysis: {
       language: lang,
@@ -1539,6 +1696,11 @@ export function generateDesignVariants({
       circleFrame,
       windowArch,
       vintagePostcard,
+      newspaper,
+      blurredBackdrop,
+      shadowLong,
+      doubleExposure,
+      posterFrame,
     ],
   };
 }

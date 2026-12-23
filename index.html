@@ -124,11 +124,15 @@
           <div class="section-head">
             <h2 class="section-title">2. Pick a style</h2>
             <span class="tiny-note" id="langBadge">English</span>
+            <div class="style-gallery-actions">
+              <button type="button" class="btn-secondary btn-sm" id="shuffleStyleBtn">Shuffle</button>
+              <button type="button" class="btn-secondary btn-sm" id="aiSuggestBtn">AI Suggest</button>
+            </div>
           </div>
-          <div class="variants-grid" id="variantsGrid" role="radiogroup" aria-label="Design style variants; swipe horizontally for more styles">
+          <div class="variants-grid style-gallery" id="variantsGrid" role="radiogroup" aria-label="Design styles; scroll horizontally for more styles">
             <!-- Rendered by app.js -->
           </div>
-          <p class="tiny-note style-swipe-note">Swipe to explore all twenty-three styles.</p>
+          <p class="tiny-note style-swipe-note">Scroll to explore styles. AI Suggest sends only your poem text to the KaviKanvas Worker; your photo stays on this device.</p>
         </div>
 
         <!-- Manual Tweaks -->
@@ -274,7 +278,7 @@
     </main>
 
     <footer class="footer">
-      <p>KaviKanvas · Photos and poems always stay on your device.</p>
+      <p>KaviKanvas · Photos stay on your device; poem text is sent only when you tap AI Suggest.</p>
     </footer>
   </div>
 

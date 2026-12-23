@@ -8,6 +8,7 @@
 
 export const CANVAS_WIDTH = 1080;
 export const CANVAS_HEIGHT = 1350; // 4:5 Instagram Portrait Post
+export const AI_WORKER_URL = 'https://kavikanvas-worker.makepost.workers.dev';
 
 // Safe visual margins inside the 1080x1350 frame (in pixels)
 export const SAFE_PADDING_X = 76;

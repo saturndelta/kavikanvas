@@ -2,10 +2,14 @@
  * KaviKanvas App Controller
  * ---------------------------------
  * Connects the mobile-first editor UI to the auto-design engine and
- * HTML5 Canvas renderer. Everything runs 100% locally in the browser.
+ * HTML5 Canvas renderer. Photo processing stays local; AI mood suggestions
+ * send poem text only after the user taps AI Suggest.
  */
 
 import {
+  AI_WORKER_URL,
+  CANVAS_HEIGHT,
+  CANVAS_WIDTH,
   FONTS,
   SAMPLE_POEMS,
   SAMPLE_SCENES,
@@ -21,6 +25,7 @@ import {
   createSampleSceneCanvas,
   makeMeasureFactory,
   renderPost,
+  renderStyle,
   renderToPngBlob,
   STYLES,
 } from './renderer.js';
@@ -44,6 +49,9 @@ const state = {
   isDragging: false,
   dragStart: { x: 0, y: 0, textX: 0.5, textY: 0.5, panX: 0, panY: 0 },
   deferredInstallPrompt: null,
+  galleryMood: null,
+  galleryTopIds: [],
+  galleryPoemHash: '',
 };
 
 const measureFactory = makeMeasureFactory();
@@ -69,6 +77,8 @@ const el = {
   contrastBadge: document.getElementById('contrastBadge'),
   langBadge: document.getElementById('langBadge'),
   variantsGrid: document.getElementById('variantsGrid'),
+  shuffleStyleBtn: document.getElementById('shuffleStyleBtn'),
+  aiSuggestBtn: document.getElementById('aiSuggestBtn'),
   fontSelect: document.getElementById('fontSelect'),
   sizeSlider: document.getElementById('sizeSlider'),
   sizeVal: document.getElementById('sizeVal'),
@@ -112,6 +122,23 @@ function showStatus(msg, durationMs = 3500) {
 }
 
 let designSeq = 0; // Guards against stale async font loads overwriting newer edits
+let moodRequestSeq = 0;
+let galleryObserver = null;
+let photoIdSeq = 0;
+const photoIds = new WeakMap();
+const thumbnailCache = new Map();
+const MAX_CACHED_THUMBNAILS = STYLES.length * 4;
+
+const WORKER_MOOD_CATEGORIES = {
+  love: 'romantic',
+  melancholy: 'sad',
+  night: 'dark',
+  hope: 'hopeful',
+  nature: 'calm',
+  spiritual: 'calm',
+  strength: 'bold',
+  calm: 'calm',
+};
 
 function updateTextareaDirection(langCode) {
   el.poemInput.classList.remove('is-rtl', 'is-hi', 'is-gu');
@@ -144,23 +171,13 @@ async function runAutoDesign(keepVariantId = true) {
   // Update text input direction immediately so typing feels instant
   updateTextareaDirection(analysis.language.code);
 
-  // Preload all variant fonts + signature font before painting crisp previews
-  const loads = variants.map((v) => ensureFontLoaded(v.fontFamily, v.fontWeight, state.poemText));
-  if (variants[0]?.signatureFont) {
-    loads.push(ensureFontLoaded(variants[0].signatureFont, 500, state.signature || 'Poet'));
-  }
-  await Promise.all(loads);
-
-  // Ignore if a newer design run started while fonts were loading
-  if (mySeq !== designSeq) return;
-
   state.analysis = analysis;
   state.variants = variants;
 
   // Keep user's chosen variant id if available
   const chosen = (keepVariantId && variants.find((v) => v.id === state.activeVariantId)) || variants[0];
   state.activeVariantId = chosen.id;
-  state.style = { ...chosen };
+  state.style = { ...chosen, signature: state.signature.trim() };
   state.hasCustomized = false;
 
   populateFontSelect(analysis.language.code);
@@ -168,6 +185,15 @@ async function runAutoDesign(keepVariantId = true) {
   syncControlsFromStyle();
   updateInsightsUI();
   drawMainCanvas();
+
+  const chosenId = chosen.id;
+  const fontLoads = [ensureFontLoaded(chosen.fontFamily, chosen.fontWeight, state.poemText)];
+  if (chosen.signatureFont) {
+    fontLoads.push(ensureFontLoaded(chosen.signatureFont, 500, state.signature || 'Poet'));
+  }
+  Promise.all(fontLoads).then(() => {
+    if (mySeq === designSeq && state.activeVariantId === chosenId) drawMainCanvas();
+  });
 }
 
 function drawMainCanvas() {
@@ -181,28 +207,199 @@ function drawMainCanvas() {
   });
 }
 
+function hashPoem(text) {
+  const value = String(text ?? '');
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i += 1) {
+    hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
+  }
+  return (hash >>> 0).toString(16);
+}
+
+function getPhotoId(photo) {
+  if (!photo || typeof photo !== 'object') return String(photo);
+  if (!photoIds.has(photo)) photoIds.set(photo, ++photoIdSeq);
+  return photoIds.get(photo);
+}
+
+function randomStyleIds(variants = state.variants) {
+  const shuffled = [...variants];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled.slice(0, 3).map((variant) => variant.id);
+}
+
+function rankStyleIds(mood, variants = state.variants) {
+  return variants
+    .map((variant, index) => {
+      const config = STYLES.find((style) => style.id === variant.id);
+      if (!config) throw new Error(`Unknown text style: ${variant.id}`);
+      return { id: variant.id, index, matches: config.moods.includes(mood) ? 1 : 0 };
+    })
+    .sort((a, b) => b.matches - a.matches || a.index - b.index)
+    .slice(0, 3)
+    .map((style) => style.id);
+}
+
+function prepareGalleryOrder() {
+  const currentPoemHash = hashPoem(state.poemText);
+  if (state.galleryPoemHash !== currentPoemHash) {
+    if (state.galleryPoemHash) state.galleryMood = null;
+    state.galleryPoemHash = currentPoemHash;
+    state.galleryTopIds = state.galleryMood
+      ? rankStyleIds(state.galleryMood)
+      : randomStyleIds();
+  } else if (!state.galleryTopIds.length && state.variants.length) {
+    state.galleryTopIds = state.galleryMood
+      ? rankStyleIds(state.galleryMood)
+      : randomStyleIds();
+  }
+}
+
+function cacheThumbnail(key, canvas) {
+  thumbnailCache.delete(key);
+  thumbnailCache.set(key, canvas);
+  while (thumbnailCache.size > MAX_CACHED_THUMBNAILS) {
+    thumbnailCache.delete(thumbnailCache.keys().next().value);
+  }
+}
+
+function drawCachedThumbnail(canvas, cached) {
+  const context = canvas.getContext('2d');
+  context.drawImage(cached, 0, 0);
+  canvas.dataset.rendered = 'true';
+}
+
+function scheduleThumbnailRender(canvas, photo, poem, variant, cacheKey) {
+  const render = () => {
+    if (!canvas.isConnected || canvas.dataset.cacheKey !== cacheKey) return;
+    const cached = thumbnailCache.get(cacheKey);
+    if (cached) {
+      thumbnailCache.delete(cacheKey);
+      thumbnailCache.set(cacheKey, cached);
+      drawCachedThumbnail(canvas, cached);
+      return;
+    }
+
+    ensureFontLoaded(variant.fontFamily, variant.fontWeight, poem).then(() => {
+      if (!canvas.isConnected || canvas.dataset.cacheKey !== cacheKey) return;
+      const context = canvas.getContext('2d');
+      context.save();
+      try {
+        context.scale(canvas.width / CANVAS_WIDTH, canvas.height / CANVAS_HEIGHT);
+        renderStyle(context, photo, poem, variant);
+      } finally {
+        context.restore();
+      }
+      canvas.dataset.rendered = 'true';
+      cacheThumbnail(cacheKey, canvas);
+    }).catch((error) => {
+      if (canvas.isConnected) showStatus(`Could not render the ${variant.name || variant.id} thumbnail.`);
+      console.error(error);
+    });
+  };
+
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(render, { timeout: 700 });
+  } else {
+    setTimeout(render, 0);
+  }
+}
+
+function selectVariant(variantId) {
+  const latest = state.variants.find((item) => item.id === variantId);
+  if (!latest) return;
+  state.activeVariantId = latest.id;
+  state.style = { ...latest, signature: state.signature.trim() };
+  state.hasCustomized = false;
+  syncControlsFromStyle();
+  updateInsightsUI();
+  updateGallerySelection();
+  drawMainCanvas();
+
+  const selectedStyle = state.style;
+  ensureFontLoaded(selectedStyle.fontFamily, selectedStyle.fontWeight, state.poemText)
+    .then(() => {
+      if (state.style === selectedStyle) drawMainCanvas();
+    });
+}
+
+function updateGallerySelection() {
+  el.variantsGrid.querySelectorAll('.variant-card').forEach((button) => {
+    const isActive = button.dataset.styleId === state.activeVariantId;
+    button.classList.toggle('active', isActive);
+    button.setAttribute('aria-checked', String(isActive));
+  });
+}
+
 function renderVariantCards() {
+  prepareGalleryOrder();
+  if (galleryObserver) galleryObserver.disconnect();
   el.variantsGrid.innerHTML = '';
 
-  state.variants.forEach((variant) => {
+  const orderedIds = [...state.galleryTopIds, ...state.variants
+    .map((variant) => variant.id)
+    .filter((id) => !state.galleryTopIds.includes(id))];
+  const variantsById = new Map(state.variants.map((variant) => [variant.id, variant]));
+  const photo = { image: state.image, crop: { ...state.crop } };
+  const photoId = getPhotoId(state.image);
+  const previewPoem = String(state.poemText || '').trim().split(/\r?\n/).slice(0, 2).join('\n');
+  const poemHash = hashPoem(state.poemText);
+
+  if (typeof IntersectionObserver === 'function') {
+    galleryObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        galleryObserver.unobserve(entry.target);
+        scheduleThumbnailRender(
+          entry.target,
+          photo,
+          previewPoem,
+          variantsById.get(entry.target.dataset.styleId),
+          entry.target.dataset.cacheKey,
+        );
+      });
+    }, { root: el.variantsGrid, rootMargin: '0px 160px' });
+  } else {
+    galleryObserver = null;
+  }
+
+  orderedIds.forEach((id) => {
+    const variant = variantsById.get(id);
+    if (!variant) return;
     const config = STYLES.find((style) => style.id === variant.id);
     if (!config) throw new Error(`Unknown text style: ${variant.id}`);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.role = 'radio';
     btn.className = `variant-card${variant.id === state.activeVariantId ? ' active' : ''}`;
+    btn.dataset.styleId = variant.id;
     btn.setAttribute('aria-checked', String(variant.id === state.activeVariantId));
 
+    if (state.galleryMood && state.galleryTopIds.includes(variant.id)) {
+      const suggestion = document.createElement('span');
+      suggestion.className = 'variant-suggestion';
+      suggestion.textContent = 'Suggested';
+      btn.appendChild(suggestion);
+    }
+
     const thumb = document.createElement('canvas');
-    thumb.width = 270;
-    thumb.height = 338;
-    renderPost(thumb, {
-      image: state.image,
-      poemText: state.poemText,
-      style: variant,
-      crop: state.crop,
-      showSafeGuides: false,
-    });
+    thumb.width = 120;
+    thumb.height = 150;
+    thumb.dataset.styleId = variant.id;
+    thumb.dataset.cacheKey = `${variant.id}|${photoId}|${poemHash}`;
+    const cached = thumbnailCache.get(thumb.dataset.cacheKey);
+    if (cached) {
+      thumbnailCache.delete(thumb.dataset.cacheKey);
+      thumbnailCache.set(thumb.dataset.cacheKey, cached);
+      drawCachedThumbnail(thumb, cached);
+    } else if (galleryObserver) {
+      galleryObserver.observe(thumb);
+    } else {
+      scheduleThumbnailRender(thumb, photo, previewPoem, variant, thumb.dataset.cacheKey);
+    }
 
     const name = document.createElement('span');
     name.className = 'variant-name';
@@ -215,21 +412,78 @@ function renderVariantCards() {
     btn.appendChild(thumb);
     btn.appendChild(name);
     btn.appendChild(tag);
-
-    btn.addEventListener('click', async () => {
-      const latest = state.variants.find((v) => v.id === variant.id) || variant;
-      state.activeVariantId = latest.id;
-      state.style = { ...latest, signature: state.signature.trim() };
-      state.hasCustomized = false;
-      await ensureFontLoaded(state.style.fontFamily, state.style.fontWeight, state.poemText);
-      syncControlsFromStyle();
-      updateInsightsUI();
-      renderVariantCards();
-      drawMainCanvas();
-    });
-
+    btn.addEventListener('click', () => selectVariant(variant.id));
     el.variantsGrid.appendChild(btn);
   });
+}
+
+function resetGallerySuggestions() {
+  moodRequestSeq += 1;
+  state.galleryMood = null;
+  state.galleryTopIds = [];
+  state.galleryPoemHash = '';
+  if (el.statusMessage.textContent.startsWith('Sending only your poem text')) {
+    el.statusMessage.textContent = '';
+  }
+  el.aiSuggestBtn.disabled = false;
+  el.aiSuggestBtn.textContent = 'AI Suggest';
+}
+
+function useRandomGallerySuggestions(message) {
+  state.galleryMood = null;
+  state.galleryTopIds = randomStyleIds();
+  state.galleryPoemHash = hashPoem(state.poemText);
+  renderVariantCards();
+  showStatus(message);
+}
+
+async function requestMoodSuggestions() {
+  const poem = state.poemText.trim();
+  const poemHash = hashPoem(state.poemText);
+  const requestId = ++moodRequestSeq;
+  if (!poem || navigator.onLine === false) {
+    useRandomGallerySuggestions('AI mood suggestions are unavailable; showing three random styles.');
+    return;
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 10000);
+  el.aiSuggestBtn.disabled = true;
+  el.aiSuggestBtn.textContent = 'Suggesting…';
+  showStatus('Sending only your poem text to the KaviKanvas Worker…', 0);
+
+  try {
+    const response = await fetch(`${AI_WORKER_URL}/analyze`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ poem }),
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`Worker returned HTTP ${response.status}.`);
+    const result = await response.json();
+    const hasMood = Object.prototype.hasOwnProperty.call(WORKER_MOOD_CATEGORIES, result?.mood);
+    const mood = hasMood ? WORKER_MOOD_CATEGORIES[result.mood] : null;
+    if (!mood || result.fallback === true || result.source === 'fallback') {
+      throw new Error('Worker did not return an AI mood result.');
+    }
+    if (requestId !== moodRequestSeq || poemHash !== hashPoem(state.poemText)) return;
+
+    state.galleryMood = mood;
+    state.galleryTopIds = rankStyleIds(mood);
+    state.galleryPoemHash = poemHash;
+    renderVariantCards();
+    showStatus(`Three styles suggested for a ${mood} mood.`);
+  } catch {
+    if (requestId === moodRequestSeq && poemHash === hashPoem(state.poemText)) {
+      useRandomGallerySuggestions('AI mood suggestions are unavailable; showing three random styles.');
+    }
+  } finally {
+    clearTimeout(timeoutId);
+    if (requestId === moodRequestSeq) {
+      el.aiSuggestBtn.disabled = false;
+      el.aiSuggestBtn.textContent = 'AI Suggest';
+    }
+  }
 }
 
 function updateInsightsUI() {
@@ -509,7 +763,7 @@ async function handlePhotoFile(file) {
     if (loadId !== photoLoadSeq) return;
     el.photoPickerLabel.textContent = 'Change photo';
     document.querySelectorAll('[data-scene]').forEach((button) => button.classList.remove('active'));
-    const message = 'Photo ready — twenty-three styles prepared on this device.';
+    const message = 'Photo ready — twenty-eight styles prepared on this device.';
     updatePhotoLoadFeedback(loadId, message, 3);
     hidePhotoLoadFeedbackLater(loadId);
     showStatus(message);
@@ -709,6 +963,7 @@ function buildSamplePoemChips() {
     btn.addEventListener('click', () => {
       document.querySelectorAll('#samplePoemChips .chip').forEach((c) => c.classList.remove('active'));
       btn.classList.add('active');
+      resetGallerySuggestions();
       state.poemText = sample.text;
       state.signature = sample.signature;
       el.poemInput.value = sample.text;
@@ -758,6 +1013,7 @@ function bindEvents() {
   let typeTimer;
   el.poemInput.addEventListener('input', () => {
     state.poemText = el.poemInput.value;
+    resetGallerySuggestions();
     clearTimeout(typeTimer);
     typeTimer = setTimeout(() => runAutoDesign(true), 220);
   });
@@ -900,6 +1156,14 @@ function bindEvents() {
     runAutoDesign(true);
     showStatus('Crop reset.');
   });
+
+  el.shuffleStyleBtn.addEventListener('click', () => {
+    if (!state.variants.length) return;
+    const choices = state.variants.filter((variant) => variant.id !== state.activeVariantId);
+    const pool = choices.length ? choices : state.variants;
+    selectVariant(pool[Math.floor(Math.random() * pool.length)].id);
+  });
+  el.aiSuggestBtn.addEventListener('click', requestMoodSuggestions);
 
   // Export & Share
   el.shareBtn.addEventListener('click', () => handleExportAndShare(true));

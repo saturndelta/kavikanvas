@@ -133,7 +133,7 @@ test('wrapPoemLines preserves intentional newlines and stanza breaks', () => {
   assert.ok(lines.every((l) => measure(l) <= 220));
 });
 
-test('generateDesignVariants produces 23 distinct, accessible variants for all scripts', () => {
+test('generateDesignVariants produces 28 distinct, accessible variants for all scripts', () => {
   const w = 64;
   const h = 80;
   const buf = makeTopCalmBuffer(w, h);
@@ -154,7 +154,7 @@ test('generateDesignVariants produces 23 distinct, accessible variants for all s
     });
     assert.equal(analysis.language.code, s.expectedLang);
     assert.equal(analysis.language.dir, s.expectedDir);
-    assert.equal(variants.length, 23);
+    assert.equal(variants.length, 28);
     assert.deepEqual(
       variants.map((v) => v.id),
       [
@@ -162,6 +162,7 @@ test('generateDesignVariants produces 23 distinct, accessible variants for all s
         'typewriter', 'subtitle', 'film-strip', 'magazine', 'vertical-right',
         'torn-paper', 'sticky-note', 'chalkboard', 'gold-foil', 'duotone',
         'outline', 'highlight-marker', 'circle-frame', 'window-arch', 'vintage-postcard',
+        'newspaper', 'blurred-backdrop', 'shadow-long', 'double-exposure', 'poster-frame',
       ],
     );
     for (const v of variants) {
@@ -177,9 +178,19 @@ test('generateDesignVariants produces 23 distinct, accessible variants for all s
 });
 
 test('new style configs use distinct layouts and effects', () => {
-  const addedStyles = STYLES.slice(18);
+  const addedStyles = STYLES.slice(23);
   assert.equal(new Set(addedStyles.map((style) => style.layout)).size, 5);
   assert.equal(new Set(addedStyles.map((style) => style.effects[0])).size, 5);
+});
+
+test('every registered style has two or three supported gallery moods', () => {
+  const moods = new Set(['romantic', 'sad', 'calm', 'hopeful', 'bold', 'nostalgic', 'dark', 'playful']);
+  assert.ok(STYLES.every((style) => (
+    Array.isArray(style.moods)
+    && style.moods.length >= 2
+    && style.moods.length <= 3
+    && style.moods.every((mood) => moods.has(mood))
+  )));
 });
 
 test('renderPost preserves shaped lines across all styles and supported scripts', () => {
@@ -202,8 +213,11 @@ test('renderPost preserves shaped lines across all styles and supported scripts'
   const arcs = [];
   const fills = [];
   const strokeRects = [];
+  const strokeCalls = [];
   const dashPatterns = [];
   const outlinedText = [];
+  const exposureText = [];
+  const compositeOperations = [];
   let activeFont = '';
   let clipCount = 0;
   const noop = () => {};
@@ -221,7 +235,7 @@ test('renderPost preserves shaped lines across all styles and supported scripts'
     bezierCurveTo: noop,
     closePath: noop,
     fill: () => fills.push(ctx.fillStyle),
-    stroke: noop,
+    stroke: () => strokeCalls.push(true),
     strokeRect: (...args) => strokeRects.push(args),
     setLineDash: (pattern) => dashPatterns.push(pattern),
     quadraticCurveTo: noop,
@@ -261,6 +275,7 @@ test('renderPost preserves shaped lines across all styles and supported scripts'
       const beforeOutlinedText = outlinedText.length;
       const beforeStrokeRects = strokeRects.length;
       const beforeDashPatterns = dashPatterns.length;
+      const beforeExposureText = exposureText.length;
       const previousDocument = globalThis.document;
       if (style.id === 'duotone') {
         globalThis.document = {
@@ -274,6 +289,21 @@ test('renderPost preserves shaped lines across all styles and supported scripts'
             }),
           }),
         };
+      } else if (style.id === 'double-exposure') {
+        const maskContext = {
+          save: noop,
+          restore: noop,
+          drawImage: noop,
+          fillText: (text, x, y) => exposureText.push([text, x, y, maskContext.font]),
+        };
+        Object.defineProperty(maskContext, 'globalCompositeOperation', {
+          set(value) { compositeOperations.push(value); },
+        });
+        globalThis.document = {
+          createElement: () => ({
+            getContext: () => maskContext,
+          }),
+        };
       }
       try {
         renderPost(canvas, { image, poemText: poem, style });
@@ -283,9 +313,13 @@ test('renderPost preserves shaped lines across all styles and supported scripts'
       }
       const textDraws = renderedText.slice(before);
       const expectedLines = style.id === 'stacked' ? (poem.match(/\S+/gu) || []) : [poem];
+      const poemDraws = style.id === 'outline'
+        ? outlinedText.slice(beforeOutlinedText)
+        : style.id === 'double-exposure'
+          ? exposureText.slice(beforeExposureText)
+          : textDraws;
       for (const line of expectedLines) {
-        const draws = style.id === 'outline' ? outlinedText.slice(beforeOutlinedText) : textDraws;
-        assert.equal(draws.filter(([text]) => text === line).length, 1, `${style.id}: ${line}`);
+        assert.equal(poemDraws.filter(([text]) => text === line).length, 1, `${style.id}: ${line}`);
       }
 
       if (style.id === 'polaroid') {
@@ -348,7 +382,44 @@ test('renderPost preserves shaped lines across all styles and supported scripts'
         assert.ok(strokeRects.length - beforeStrokeRects >= 3);
         assert.ok(dashPatterns.slice(beforeDashPatterns).some((pattern) => pattern.length > 0));
         assert.ok(fillRects.length - beforeFillRects >= 2);
+      } else if (style.id === 'newspaper') {
+        assert.ok(assignments.slice(beforeAssignments).some(([key, value]) => key === 'filter' && value === 'grayscale(1)'));
+        assert.ok(assignments.slice(beforeAssignments).some(([key, value]) => key === 'fillStyle' && value === style.paperColor));
+      } else if (style.id === 'blurred-backdrop') {
+        assert.ok(assignments.slice(beforeAssignments).some(([key, value]) => key === 'filter' && value.includes('blur(32px)')));
+        assert.ok(strokeCalls.length > 0);
+      } else if (style.id === 'shadow-long') {
+        assert.ok(assignments.slice(beforeAssignments).some(([key, value]) => key === 'shadowOffsetX' && value === 38));
+        assert.ok(assignments.slice(beforeAssignments).some(([key, value]) => key === 'shadowOffsetY' && value === 44));
+      } else if (style.id === 'double-exposure') {
+        assert.ok(compositeOperations.includes('source-in'));
+        assert.ok(exposureText.slice(beforeExposureText).some(([text]) => text === poem));
+      } else if (style.id === 'poster-frame') {
+        assert.ok(strokeRects.length - beforeStrokeRects >= 1);
+        assert.ok(textDraws.some(([, , , font]) => font.includes('small-caps')));
       }
     }
   }
+
+  const newspaperPoem = [
+    'The Rain Gazette',
+    'Each bright morning opens the street',
+    'A small boat crosses the river',
+    'Letters drift beneath our windows',
+    'The last lamp glows in the square',
+  ].join('\n');
+  const newspaperStyle = generateDesignVariants({
+    poemText: newspaperPoem,
+    rgba,
+    width,
+    height,
+  }).variants.find((style) => style.id === 'newspaper');
+  const beforeNewspaper = renderedText.length;
+  renderPost(canvas, { image, poemText: newspaperPoem, style: newspaperStyle });
+  const newspaperDraws = renderedText.slice(beforeNewspaper);
+  const bodyDraws = newspaperDraws.filter(([text]) => text !== 'The Rain Gazette');
+  assert.equal(newspaperDraws.filter(([text]) => text === 'The Rain Gazette').length, 1);
+  assert.equal(bodyDraws.length, 4);
+  assert.ok(bodyDraws.some(([, x]) => x < 400));
+  assert.ok(bodyDraws.some(([, x]) => x > 500));
 });

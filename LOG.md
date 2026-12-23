@@ -1,5 +1,17 @@
 # Verification log
 
+## 2026-12-23 — `main` mood-ranked style gallery
+
+- `node --test tests/engine.test.js` — 11 passed, 0 failed.
+- `node --check js/app.js && node --check js/renderer.js && node --check js/config.js && node --check sw.js && node --check tests/engine.test.js && git diff --check` — passed.
+- Browser validation at `http://10.126.10.231:8778/`: all 28 cards loaded with 120×150 canvases; only 6 thumbnails rendered initially and 10 after scrolling; Shuffle changed the selected style; a mocked Worker `hope` response put Editorial Calm, Poetic Frame, and Split Screen first with exactly 3 Suggested labels; only poem text was sent. Worker fallback showed random styles without labels. Hindi, Urdu RTL, and Gujarati directions were correct; PNG export reported 1080 × 1350.
+
+## 2026-12-23 — `main` newspaper, backdrop, and poster styles
+
+- `node --test tests/engine.test.js` — 10 passed, 0 failed.
+- `node --check js/renderer.js && node --check js/engine.js && node --check js/app.js && node --check sw.js && node --check tests/engine.test.js && git diff --check` — passed.
+- Renderer tests exercised all 28 styles in English, Hindi, Urdu RTL, and Gujarati; newspaper columns, blurred card, long shadow, photo-in-type mask, and poster frame were verified.
+
 ## 2026-12-23 — `main` outlined, masked, and postcard styles
 
 - `node --test tests/engine.test.js` — 10 passed, 0 failed.

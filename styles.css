@@ -159,6 +159,7 @@ body {
 
 .section-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -437,13 +438,25 @@ select:focus-visible {
 
 /* Style Variants */
 .variants-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 9px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 2px 6px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-color: var(--border-strong) var(--surface-2);
+  scrollbar-width: thin;
+}
+
+.style-gallery-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
 }
 
 .variant-card {
-  min-width: 0;
+  position: relative;
+  flex: 0 0 136px;
   background: var(--surface-2);
   border: 2px solid transparent;
   border-radius: 12px;
@@ -453,6 +466,7 @@ select:focus-visible {
   color: var(--text);
   font-family: inherit;
   transition: border-color 0.15s ease, transform 0.12s ease;
+  scroll-snap-align: start;
 }
 
 .variant-card:active {
@@ -465,12 +479,26 @@ select:focus-visible {
 }
 
 .variant-card canvas {
-  width: 100%;
-  aspect-ratio: 4 / 5;
+  width: 120px;
+  height: 150px;
   display: block;
   border-radius: 8px;
   background: #0f0d12;
   margin-bottom: 6px;
+}
+
+.variant-suggestion {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 1;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.58rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .variant-name {
@@ -821,12 +849,6 @@ input[type="range"] {
   margin: 8px 0 0;
 }
 
-@media (min-width: 880px) {
-  .style-swipe-note {
-    display: none;
-  }
-}
-
 @media (max-width: 879px) {
   .app-shell {
     padding-right: 12px;
@@ -921,20 +943,9 @@ input[type="range"] {
     text-overflow: ellipsis;
   }
 
-  .variants-grid {
-    display: flex;
-    overflow-x: auto;
-    gap: 8px;
-    padding-bottom: 6px;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-color: var(--border-strong) var(--surface-2);
-    scrollbar-width: thin;
-  }
-
-  .variant-card {
-    flex: 0 0 132px;
-    scroll-snap-align: start;
+  .style-gallery-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
 
   .tab-btn {
