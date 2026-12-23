@@ -1,5 +1,35 @@
 # Verification log
 
+## 2026-12-23 — `main` outlined, masked, and postcard styles
+
+- `node --test tests/engine.test.js` — 10 passed, 0 failed.
+- `node --check js/renderer.js && node --check js/engine.js && node --check js/app.js && node --check sw.js && git diff --check` — passed.
+- Renderer tests exercised all 23 styles in English, Hindi, Urdu RTL, and Gujarati; outline shaping, marker bars, circular/arched photo clipping, postcard frame, and AA contrast were verified.
+
+## 2026-12-23 — `main` paper, chalk, and color treatments
+
+- `node --test tests/engine.test.js` — 10 passed, 0 failed.
+- `node --check js/renderer.js && node --check js/engine.js && node --check js/app.js && node --check sw.js && git diff --check` — passed.
+- Renderer tests exercised all 18 styles in English, Hindi, Urdu RTL, and Gujarati; the five new layouts/effects and reported AA contrast were verified.
+
+## 2026-12-23 — `main` typography and film styles
+
+- `node --test tests/engine.test.js` — 10 passed, 0 failed.
+- `node --check js/renderer.js && node --check js/engine.js && node --check js/app.js && node --check sw.js && git diff --check` — passed.
+- Renderer tests verified all 13 styles render English, Hindi, Urdu RTL, and Gujarati, including monospaced text, subtitle bars, film grain, magazine hierarchy, and vertical rotation.
+
+## 2026-12-23 — `main` additional style layouts
+
+- `node --test tests/engine.test.js` — 10 passed, 0 failed.
+- `node --check js/renderer.js && node --check js/engine.js && node --check js/app.js && node --check sw.js && git diff --check` — passed.
+- Renderer tests verified all 8 styles render English, Hindi, Urdu RTL, and Gujarati; unique layouts, photo/text regions, glow, blur, and stacked words are covered.
+
+## 2026-12-23 — `main` text style registry
+
+- `node --test tests/engine.test.js` — 9 passed, 0 failed.
+- `node --check js/renderer.js && node --check js/engine.js && node --check js/app.js && git diff --check` — passed.
+- `renderPost` mock-canvas test — all 3 registry styles rendered with complete shaped lines.
+
 ## 2026-12-22 — `main`
 
 - `node --test tests/engine.test.js` — 8 passed, 0 failed.

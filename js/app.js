@@ -22,6 +22,7 @@ import {
   makeMeasureFactory,
   renderPost,
   renderToPngBlob,
+  STYLES,
 } from './renderer.js';
 
 // ---------------------------------------------------------------------------
@@ -184,6 +185,8 @@ function renderVariantCards() {
   el.variantsGrid.innerHTML = '';
 
   state.variants.forEach((variant) => {
+    const config = STYLES.find((style) => style.id === variant.id);
+    if (!config) throw new Error(`Unknown text style: ${variant.id}`);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.role = 'radio';
@@ -203,7 +206,7 @@ function renderVariantCards() {
 
     const name = document.createElement('span');
     name.className = 'variant-name';
-    name.textContent = variant.name;
+    name.textContent = config.name;
 
     const tag = document.createElement('span');
     tag.className = 'variant-tag';
@@ -278,6 +281,10 @@ function populateFontSelect(langCode) {
     opt.textContent = `${f.label} (${f.lang.toUpperCase()})`;
     el.fontSelect.appendChild(opt);
   });
+  const monoOption = document.createElement('option');
+  monoOption.value = 'monospace';
+  monoOption.textContent = 'System Monospace';
+  el.fontSelect.appendChild(monoOption);
 }
 
 function buildSwatchRow(container, colors, activeHex, onPick) {
@@ -502,7 +509,7 @@ async function handlePhotoFile(file) {
     if (loadId !== photoLoadSeq) return;
     el.photoPickerLabel.textContent = 'Change photo';
     document.querySelectorAll('[data-scene]').forEach((button) => button.classList.remove('active'));
-    const message = 'Photo ready — six styles prepared on this device.';
+    const message = 'Photo ready — twenty-three styles prepared on this device.';
     updatePhotoLoadFeedback(loadId, message, 3);
     hidePhotoLoadFeedbackLater(loadId);
     showStatus(message);

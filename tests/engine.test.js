@@ -9,8 +9,6 @@ import assert from 'node:assert/strict';
 import {
   relativeLuminance,
   contrastRatio,
-  blendRgb,
-  hexToRgb,
   detectLanguage,
   detectMood,
   extractDominantColors,
@@ -19,6 +17,7 @@ import {
   wrapPoemLines,
   generateDesignVariants,
 } from '../js/engine.js';
+import { renderPost, STYLES } from '../js/renderer.js';
 
 // Helper to build a synthetic RGBA buffer
 function makeSolidBuffer(width, height, r, g, b) {
@@ -134,7 +133,7 @@ test('wrapPoemLines preserves intentional newlines and stanza breaks', () => {
   assert.ok(lines.every((l) => measure(l) <= 220));
 });
 
-test('generateDesignVariants produces 6 distinct, accessible variants for all scripts', () => {
+test('generateDesignVariants produces 23 distinct, accessible variants for all scripts', () => {
   const w = 64;
   const h = 80;
   const buf = makeTopCalmBuffer(w, h);
@@ -155,10 +154,15 @@ test('generateDesignVariants produces 6 distinct, accessible variants for all sc
     });
     assert.equal(analysis.language.code, s.expectedLang);
     assert.equal(analysis.language.dir, s.expectedDir);
-    assert.equal(variants.length, 6);
+    assert.equal(variants.length, 23);
     assert.deepEqual(
       variants.map((v) => v.id),
-      ['editorial', 'cinema', 'frame', 'high-contrast', 'warm-film', 'monochrome'],
+      [
+        'editorial', 'cinema', 'frame', 'polaroid', 'neon', 'split', 'glass', 'stacked',
+        'typewriter', 'subtitle', 'film-strip', 'magazine', 'vertical-right',
+        'torn-paper', 'sticky-note', 'chalkboard', 'gold-foil', 'duotone',
+        'outline', 'highlight-marker', 'circle-frame', 'window-arch', 'vintage-postcard',
+      ],
     );
     for (const v of variants) {
       assert.equal(v.dir, s.expectedDir);
@@ -169,19 +173,182 @@ test('generateDesignVariants produces 6 distinct, accessible variants for all sc
     // Check that the variants actually differ visually
     assert.notEqual(variants[0].overlayType, variants[2].overlayType);
     assert.notEqual(variants[0].fontFamily, variants[1].fontFamily);
-    assert.equal(variants[4].photoFilter, 'warm-film');
-    assert.equal(variants[5].photoFilter, 'monochrome');
+  }
+});
 
-    const highContrast = variants[3];
-    const worstCaseBackground = blendRgb(
-      hexToRgb(highContrast.overlayColor),
-      { r: 255, g: 255, b: 255 },
-      highContrast.overlayAlpha,
-    );
-    const measuredContrast = contrastRatio(
-      relativeLuminance(...Object.values(hexToRgb(highContrast.textColor))),
-      relativeLuminance(worstCaseBackground.r, worstCaseBackground.g, worstCaseBackground.b),
-    );
-    assert.ok(Math.abs(highContrast.contrastRatio - measuredContrast) < 0.1);
+test('new style configs use distinct layouts and effects', () => {
+  const addedStyles = STYLES.slice(18);
+  assert.equal(new Set(addedStyles.map((style) => style.layout)).size, 5);
+  assert.equal(new Set(addedStyles.map((style) => style.effects[0])).size, 5);
+});
+
+test('renderPost preserves shaped lines across all styles and supported scripts', () => {
+  const width = 64;
+  const height = 80;
+  const rgba = makeTopCalmBuffer(width, height);
+  const samples = [
+    'Soft light falls on open pages',
+    'ख़ामोश शाम की दहलीज़ पर',
+    'چاند کی ایک سطر',
+    'તારી એક મીઠી યાદ દીવા જેમ',
+  ];
+  const renderedText = [];
+  const drawImages = [];
+  const assignments = [];
+  const fillRects = [];
+  const translations = [];
+  const rotations = [];
+  const duotonePixels = [];
+  const arcs = [];
+  const fills = [];
+  const strokeRects = [];
+  const dashPatterns = [];
+  const outlinedText = [];
+  let activeFont = '';
+  let clipCount = 0;
+  const noop = () => {};
+  const gradient = { addColorStop: noop };
+  const ctx = new Proxy({
+    save: noop,
+    restore: noop,
+    clearRect: noop,
+    scale: noop,
+    fillRect: (...args) => fillRects.push(args),
+    drawImage: (...args) => drawImages.push(args),
+    beginPath: noop,
+    moveTo: noop,
+    lineTo: noop,
+    bezierCurveTo: noop,
+    closePath: noop,
+    fill: () => fills.push(ctx.fillStyle),
+    stroke: noop,
+    strokeRect: (...args) => strokeRects.push(args),
+    setLineDash: (pattern) => dashPatterns.push(pattern),
+    quadraticCurveTo: noop,
+    clip: () => { clipCount += 1; },
+    translate: (...args) => translations.push(args),
+    rotate: (angle) => rotations.push(angle),
+    arc: (...args) => arcs.push(args),
+    createLinearGradient: () => gradient,
+    createRadialGradient: () => gradient,
+    measureText: (text) => ({ width: text.length * 8 }),
+    fillText: (text, x, y) => renderedText.push([text, x, y, activeFont]),
+    strokeText: (text, x, y) => outlinedText.push([text, x, y, activeFont]),
+  }, {
+    set(target, key, value) {
+      target[key] = value;
+      if (key === 'font') activeFont = value;
+      assignments.push([key, value]);
+      return true;
+    },
+  });
+  const canvas = { width: 270, height: 338, getContext: () => ctx };
+  const image = { width: 640, height: 480 };
+
+  for (const poem of samples) {
+    const { variants } = generateDesignVariants({ poemText: poem, rgba, width, height });
+    assert.deepEqual(variants.map((style) => style.id), STYLES.map((style) => style.id));
+    for (const style of variants) {
+      const before = renderedText.length;
+      const beforeImages = drawImages.length;
+      const beforeAssignments = assignments.length;
+      const beforeFillRects = fillRects.length;
+      const beforeTranslations = translations.length;
+      const beforeRotations = rotations.length;
+      const beforeClips = clipCount;
+      const beforeArcs = arcs.length;
+      const beforeFills = fills.length;
+      const beforeOutlinedText = outlinedText.length;
+      const beforeStrokeRects = strokeRects.length;
+      const beforeDashPatterns = dashPatterns.length;
+      const previousDocument = globalThis.document;
+      if (style.id === 'duotone') {
+        globalThis.document = {
+          createElement: () => ({
+            getContext: () => ({
+              save: noop,
+              restore: noop,
+              drawImage: noop,
+              getImageData: () => ({ data: new Uint8ClampedArray([128, 128, 128, 255]) }),
+              putImageData: (pixels) => duotonePixels.push(Array.from(pixels.data)),
+            }),
+          }),
+        };
+      }
+      try {
+        renderPost(canvas, { image, poemText: poem, style });
+      } finally {
+        if (previousDocument === undefined) delete globalThis.document;
+        else globalThis.document = previousDocument;
+      }
+      const textDraws = renderedText.slice(before);
+      const expectedLines = style.id === 'stacked' ? (poem.match(/\S+/gu) || []) : [poem];
+      for (const line of expectedLines) {
+        const draws = style.id === 'outline' ? outlinedText.slice(beforeOutlinedText) : textDraws;
+        assert.equal(draws.filter(([text]) => text === line).length, 1, `${style.id}: ${line}`);
+      }
+
+      if (style.id === 'polaroid') {
+        const [photoDraw] = drawImages.slice(beforeImages);
+        const poemDraw = textDraws.find(([text]) => text === poem);
+        assert.ok(photoDraw[5] > 0 && photoDraw[6] > 0);
+        assert.ok(poemDraw[2] > photoDraw[6] + photoDraw[8]);
+      } else if (style.id === 'split') {
+        const [photoDraw] = drawImages.slice(beforeImages);
+        assert.equal(photoDraw[7], 540);
+        assert.equal(photoDraw[5], style.dir === 'rtl' ? 540 : 0);
+      } else if (style.id === 'neon') {
+        assert.ok(assignments.slice(beforeAssignments).some(([key, value]) => key === 'shadowBlur' && value === 36));
+      } else if (style.id === 'glass') {
+        assert.ok(assignments.slice(beforeAssignments).some(([key, value]) => key === 'filter' && value === 'blur(20px)'));
+        assert.ok(clipCount > beforeClips);
+      } else if (style.id === 'torn-paper') {
+        assert.ok(assignments.slice(beforeAssignments).some(([key, value]) => key === 'shadowBlur' && value === 26));
+      } else if (style.id === 'typewriter') {
+        assert.ok(assignments.slice(beforeAssignments).some(([key, value]) => key === 'font' && value.includes('monospace')));
+      } else if (style.id === 'sticky-note') {
+        assert.ok(rotations.length > beforeRotations);
+        assert.ok(textDraws.some(([, , , font]) => font.includes(style.fontFamily)));
+      } else if (style.id === 'chalkboard') {
+        assert.ok(fillRects.length - beforeFillRects >= 150);
+        assert.ok(textDraws.some(([, , , font]) => font.includes(style.fontFamily)));
+      } else if (style.id === 'subtitle') {
+        const bars = fillRects.slice(beforeFillRects);
+        assert.ok(bars.some(([, y, , h]) => y === 0 && h > 0));
+        assert.ok(bars.some(([, y, , h]) => y > 0 && h > 0));
+        assert.ok(textDraws.some(([, , , font]) => font.includes('italic')));
+      } else if (style.id === 'film-strip') {
+        assert.ok(fillRects.length - beforeFillRects >= 720);
+      } else if (style.id === 'magazine') {
+        const masthead = textDraws.find(([text]) => text === 'KAVIKANVAS');
+        const poemDraw = textDraws.find(([text]) => text === poem);
+        assert.ok(masthead);
+        assert.ok(Number.parseFloat(poemDraw[3].match(/(\d+(?:\.\d+)?)px/)?.[1]) > style.fontSize);
+      } else if (style.id === 'vertical-right') {
+        assert.ok(translations.length > beforeTranslations);
+        assert.ok(rotations.length > beforeRotations);
+      } else if (style.id === 'gold-foil') {
+        assert.ok(assignments.slice(beforeAssignments).some(([key, value]) => key === 'fillStyle' && value === gradient));
+        assert.ok(assignments.slice(beforeAssignments).some(([key, value]) => key === 'fillStyle' && typeof value === 'string' && value.startsWith('rgba(11, 9, 16')));
+      } else if (style.id === 'duotone') {
+        assert.ok(duotonePixels.length > 0);
+        assert.notDeepEqual(duotonePixels.at(-1), [128, 128, 128, 255]);
+      } else if (style.id === 'outline') {
+        assert.equal(textDraws.filter(([text]) => text === poem).length, 0);
+        assert.ok(outlinedText.slice(beforeOutlinedText).some(([text]) => text === poem));
+      } else if (style.id === 'highlight-marker') {
+        assert.ok(fills.slice(beforeFills).includes(style.markerColor));
+      } else if (style.id === 'circle-frame') {
+        assert.ok(arcs.length > beforeArcs);
+        assert.ok(clipCount > beforeClips);
+      } else if (style.id === 'window-arch') {
+        assert.ok(arcs.length > beforeArcs);
+        assert.ok(clipCount > beforeClips);
+      } else if (style.id === 'vintage-postcard') {
+        assert.ok(strokeRects.length - beforeStrokeRects >= 3);
+        assert.ok(dashPatterns.slice(beforeDashPatterns).some((pattern) => pattern.length > 0));
+        assert.ok(fillRects.length - beforeFillRects >= 2);
+      }
+    }
   }
 });

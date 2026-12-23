@@ -8,7 +8,7 @@
  *  4. Calmest region detection (luminance + Sobel edge energy + local variance)
  *  5. WCAG AA (4.5:1) contrast checking & minimal overlay calculation
  *  6. Smart word-wrapping, font sizing, pairing & alignment
- *  7. Generating distinct editorial, cinematic, framed, and filtered variants
+ *  7. Generating distinct editorial, cinematic, and framed variants
  *
  * Works both in the browser and inside Node unit tests (`node --test`).
  */
@@ -783,6 +783,17 @@ export function generateDesignVariants({
   const frameRegion = rankedRegions.find((r) => r.id === 'center') || calmest;
 
   const defaultMeasureFactory = measureFnFactory || ((_font, size) => (str) => str.length * size * 0.56);
+  const contrastOnBrightPhoto = (textHex, overlayHex, alpha, tintHex = null, tintAlpha = 0) => {
+    const white = { r: 255, g: 255, b: 255 };
+    const tintedWhite = tintHex
+      ? blendRgb(hexToRgb(tintHex), white, tintAlpha)
+      : white;
+    const background = blendRgb(hexToRgb(overlayHex), tintedWhite, alpha);
+    return contrastRatio(
+      relativeLuminance(...Object.values(hexToRgb(textHex))),
+      relativeLuminance(background.r, background.g, background.b),
+    );
+  };
 
   // ---- Variant 1: Editorial Calm ----
   const editorialContrast = solveContrastAndOverlay(calmest.stats, palette, WCAG_AA_CONTRAST);
@@ -903,56 +914,595 @@ export function generateDesignVariants({
     langCode: lang.code,
   };
 
-  const highContrastOverlay = '#18141E';
-  const highContrastText = '#FAF6EE';
-  const highContrastAlpha = 0.94;
-  const highContrastWorstBackground = blendRgb(
-    hexToRgb(highContrastOverlay),
-    { r: 255, g: 255, b: 255 },
-    highContrastAlpha,
+  const polaroidText = '#332820';
+  const polaroidContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(polaroidText))),
+    relativeLuminance(255, 253, 248),
   );
-  const highContrastRatio = contrastRatio(
-    relativeLuminance(...Object.values(hexToRgb(highContrastText))),
-    relativeLuminance(
-      highContrastWorstBackground.r,
-      highContrastWorstBackground.g,
-      highContrastWorstBackground.b,
-    ),
-  );
-  const highContrast = {
+  const polaroid = {
     ...frame,
-    id: 'high-contrast',
-    name: 'High Contrast',
-    tagline: 'Dark card · Maximum legibility',
-    textColor: highContrastText,
-    accentColor: '#E6BC86',
-    isLightText: true,
-    overlayColor: highContrastOverlay,
-    overlayAlpha: highContrastAlpha,
-    contrastRatio: Math.round(highContrastRatio * 10) / 10,
-    graphicStyle: 'hairline',
+    id: 'polaroid',
+    name: 'Polaroid',
+    tagline: 'Instant print · Caption below',
+    fontSize: Math.min(frame.fontSize, 40),
+    align: 'center',
+    textColor: polaroidText,
+    accentColor: '#705846',
+    isLightText: false,
+    overlayType: 'none',
+    overlayColor: '#fffdf8',
+    overlayAlpha: 0,
+    contrastRatio: Math.round(polaroidContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.84,
+    frameStyle: 'none',
+    graphicStyle: 'none',
     vignetteAlpha: 0,
     photoFilter: 'none',
   };
-  const warmFilm = {
-    ...highContrast,
-    id: 'warm-film',
-    name: 'Warm Film',
-    tagline: 'Amber tones · Soft vignette',
-    accentColor: '#EAB476',
-    vignetteAlpha: 0.2,
-    photoFilter: 'warm-film',
+
+  const neonText = '#C4FFF4';
+  const neonOverlay = '#070916';
+  const neonOverlayAlpha = 0.92;
+  const neonWorstBackground = blendRgb(
+    hexToRgb(neonOverlay),
+    { r: 255, g: 255, b: 255 },
+    neonOverlayAlpha * 0.78,
+  );
+  const neonContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(neonText))),
+    relativeLuminance(neonWorstBackground.r, neonWorstBackground.g, neonWorstBackground.b),
+  );
+  const neon = {
+    ...cinema,
+    id: 'neon',
+    name: 'Neon Glow',
+    tagline: 'Bright type · Luminous glow',
+    textColor: neonText,
+    accentColor: '#53F3DF',
+    isLightText: true,
+    overlayType: 'cinematic-scrim',
+    overlayColor: neonOverlay,
+    overlayAlpha: neonOverlayAlpha,
+    contrastRatio: Math.round(neonContrast * 10) / 10,
+    align: 'center',
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
   };
-  const monochrome = {
-    ...highContrast,
-    id: 'monochrome',
-    name: 'Noir',
-    tagline: 'Black & white · Cinematic',
-    accentColor: '#D8D2C8',
-    frameStyle: 'corner-marks',
-    graphicStyle: 'diamond',
-    vignetteAlpha: 0.24,
-    photoFilter: 'monochrome',
+
+  const splitPanelColor = '#181722';
+  const splitText = '#FAF7F1';
+  const splitContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(splitText))),
+    relativeLuminance(...Object.values(hexToRgb(splitPanelColor))),
+  );
+  const split = {
+    ...frame,
+    id: 'split',
+    name: 'Split Screen',
+    tagline: 'Photo and poem · Two panels',
+    fontSize: Math.min(frame.fontSize, 42),
+    align: 'center',
+    textColor: splitText,
+    accentColor: '#D8B48A',
+    panelColor: splitPanelColor,
+    isLightText: true,
+    overlayType: 'none',
+    overlayColor: splitPanelColor,
+    overlayAlpha: 0,
+    contrastRatio: Math.round(splitContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const glassFillAlpha = cardIsLight ? 0.58 : 0.88;
+  const glassWorstBackground = blendRgb(
+    hexToRgb(cardBg),
+    cardIsLight ? { r: 0, g: 0, b: 0 } : { r: 255, g: 255, b: 255 },
+    glassFillAlpha,
+  );
+  const glassContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(cardText))),
+    relativeLuminance(glassWorstBackground.r, glassWorstBackground.g, glassWorstBackground.b),
+  );
+  const glass = {
+    ...frame,
+    id: 'glass',
+    name: 'Glass Card',
+    tagline: 'Frosted glass · Soft blur',
+    overlayType: 'frosted-glass',
+    overlayColor: cardBg,
+    overlayAlpha: 0.88,
+    contrastRatio: Math.round(glassContrast * 10) / 10,
+    graphicStyle: 'none',
+    frameStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const stacked = {
+    ...editorial,
+    id: 'stacked',
+    name: 'Stacked Words',
+    tagline: 'One word per line · Bold scale',
+    fontSize: 84,
+    lineHeight: lang.code === 'en' ? 0.92 : lang.lineHeight,
+    align: 'center',
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+  };
+
+  const typewriterText = '#302820';
+  const typewriterPaper = '#F4F0E7';
+  const paperAlpha = 0.96;
+  const typewriterBackground = blendRgb(
+    hexToRgb(typewriterPaper),
+    { r: 0, g: 0, b: 0 },
+    paperAlpha,
+  );
+  const typewriterContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(typewriterText))),
+    relativeLuminance(typewriterBackground.r, typewriterBackground.g, typewriterBackground.b),
+  );
+  const typewriter = {
+    ...editorial,
+    id: 'typewriter',
+    name: 'Typewriter',
+    tagline: 'Monospace · Paper strip',
+    fontFamily: 'monospace',
+    fontWeight: 400,
+    fontSize: Math.min(editorialFit.fontSize, 42),
+    lineHeight: lang.code === 'en' ? 1.35 : lang.lineHeight,
+    align: 'center',
+    textColor: typewriterText,
+    paperColor: typewriterPaper,
+    paperAlpha,
+    isLightText: false,
+    overlayType: 'none',
+    overlayColor: typewriterPaper,
+    overlayAlpha: 0,
+    contrastRatio: Math.round(typewriterContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const subtitleText = '#FAF7F1';
+  const subtitleOverlay = '#100E16';
+  const subtitleAlpha = 0.9;
+  const subtitleContrast = contrastOnBrightPhoto(
+    subtitleText,
+    subtitleOverlay,
+    subtitleAlpha * 0.78,
+  );
+  const subtitle = {
+    ...cinema,
+    id: 'subtitle',
+    name: 'Cinematic Subtitle',
+    tagline: 'Letterbox · Small italic type',
+    fontSize: Math.min(cinemaFit.fontSize, 30),
+    italic: true,
+    forceItalic: true,
+    align: 'center',
+    textColor: subtitleText,
+    isLightText: true,
+    overlayType: 'cinematic-scrim',
+    overlayColor: subtitleOverlay,
+    overlayAlpha: subtitleAlpha,
+    contrastRatio: Math.round(subtitleContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const filmTint = '#B86833';
+  const filmOverlay = '#120F17';
+  const filmAlpha = 0.9;
+  const filmContrast = contrastOnBrightPhoto(
+    subtitleText,
+    filmOverlay,
+    filmAlpha * 0.78,
+    filmTint,
+    0.13,
+  );
+  const filmStrip = {
+    ...cinema,
+    id: 'film-strip',
+    name: 'Film Strip',
+    tagline: 'Warm film · Sprocket edges',
+    fontSize: Math.min(cinemaFit.fontSize, 44),
+    align: 'center',
+    textColor: subtitleText,
+    isLightText: true,
+    overlayType: 'cinematic-scrim',
+    overlayColor: filmOverlay,
+    overlayAlpha: filmAlpha,
+    contrastRatio: Math.round(filmContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const magazineOverlay = '#120F17';
+  const magazineAlpha = 0.9;
+  const magazineContrast = contrastOnBrightPhoto(
+    subtitleText,
+    magazineOverlay,
+    magazineAlpha * 0.78,
+  );
+  const magazine = {
+    ...cinema,
+    id: 'magazine',
+    name: 'Magazine Cover',
+    tagline: 'Masthead · Headline hierarchy',
+    fontSize: 40,
+    align: 'left',
+    textColor: subtitleText,
+    isLightText: true,
+    overlayType: 'cinematic-scrim',
+    overlayColor: magazineOverlay,
+    overlayAlpha: magazineAlpha,
+    contrastRatio: Math.round(magazineContrast * 10) / 10,
+    textX: 0.14,
+    textY: 0.55,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const verticalOverlay = '#100E16';
+  const verticalAlpha = 0.92;
+  const verticalContrast = contrastOnBrightPhoto(
+    subtitleText,
+    verticalOverlay,
+    verticalAlpha * 0.78,
+  );
+  const verticalRight = {
+    ...cinema,
+    id: 'vertical-right',
+    name: 'Vertical Right',
+    tagline: 'Rotated type · Accent rule',
+    fontSize: Math.min(cinemaFit.fontSize, 40),
+    align: 'center',
+    textColor: subtitleText,
+    isLightText: true,
+    overlayType: 'cinematic-scrim',
+    overlayColor: verticalOverlay,
+    overlayAlpha: verticalAlpha,
+    contrastRatio: Math.round(verticalContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const tornPaperText = '#352C23';
+  const tornPaper = '#F7F1E5';
+  const tornPaperContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(tornPaperText))),
+    relativeLuminance(...Object.values(hexToRgb(tornPaper))),
+  );
+  const tornPaperStyle = {
+    ...editorial,
+    id: 'torn-paper',
+    name: 'Torn Paper',
+    tagline: 'Ripped paper · Soft shadow',
+    fontSize: Math.min(editorialFit.fontSize, 48),
+    align: 'center',
+    textColor: tornPaperText,
+    paperColor: tornPaper,
+    isLightText: false,
+    overlayType: 'none',
+    overlayColor: tornPaper,
+    overlayAlpha: 0,
+    contrastRatio: Math.round(tornPaperContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const handwrittenFont = lang.code === 'en'
+    ? FONTS.find((font) => font.id === 'Caveat')
+    : FONTS.find((font) => font.lang === lang.code && font.style === 'sans');
+  const stickyText = '#3B2F10';
+  const stickyPaper = '#FFD95A';
+  const stickyContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(stickyText))),
+    relativeLuminance(...Object.values(hexToRgb(stickyPaper))),
+  );
+  const stickyNote = {
+    ...editorial,
+    id: 'sticky-note',
+    name: 'Sticky Note',
+    tagline: 'Handwritten · Folded corner',
+    fontFamily: handwrittenFont?.id || editorialFont.id,
+    fontWeight: handwrittenFont?.weight || editorialFont.weight,
+    fontSize: Math.min(editorialFit.fontSize, lang.code === 'en' ? 58 : 44),
+    lineHeight: lang.lineHeight,
+    align: 'center',
+    textColor: stickyText,
+    paperColor: stickyPaper,
+    foldColor: '#F2C84B',
+    isLightText: false,
+    overlayType: 'none',
+    overlayColor: stickyPaper,
+    overlayAlpha: 0,
+    contrastRatio: Math.round(stickyContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const chalkFont = handwrittenFont || FONTS.find((font) => font.lang === lang.code && font.style === 'sans');
+  const chalkText = '#FFF9E9';
+  const chalkPanel = '#1B2420';
+  const chalkContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(chalkText))),
+    relativeLuminance(...Object.values(hexToRgb(chalkPanel))),
+  );
+  const chalkboard = {
+    ...editorial,
+    id: 'chalkboard',
+    name: 'Chalkboard',
+    tagline: 'Chalk panel · Dust texture',
+    fontFamily: chalkFont?.id || editorialFont.id,
+    fontWeight: chalkFont?.weight || editorialFont.weight,
+    fontSize: Math.min(editorialFit.fontSize, 48),
+    lineHeight: lang.lineHeight,
+    align: 'center',
+    textColor: chalkText,
+    panelColor: chalkPanel,
+    isLightText: true,
+    overlayType: 'none',
+    overlayColor: chalkPanel,
+    overlayAlpha: 0,
+    contrastRatio: Math.round(chalkContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const foilText = '#FFF4C7';
+  const foilOverlay = '#0B0910';
+  const foilAlpha = 0.9;
+  const foilContrast = contrastOnBrightPhoto('#D4A53B', foilOverlay, foilAlpha);
+  const goldFoil = {
+    ...cinema,
+    id: 'gold-foil',
+    name: 'Gold Foil',
+    tagline: 'Metallic type · Highlight streak',
+    fontSize: Math.min(cinemaFit.fontSize, 46),
+    align: 'center',
+    textColor: foilText,
+    isLightText: true,
+    overlayType: 'dark-wash',
+    overlayColor: foilOverlay,
+    overlayAlpha: foilAlpha,
+    contrastRatio: Math.round(foilContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const duotoneFont = FONTS.find((font) => font.lang === lang.code && font.style === 'sans');
+  const duotoneText = '#F4E6C8';
+  const duotoneOverlay = '#101018';
+  const duotoneAlpha = 0.9;
+  const duotoneContrast = contrastOnBrightPhoto(duotoneText, duotoneOverlay, duotoneAlpha);
+  const duotone = {
+    ...cinema,
+    id: 'duotone',
+    name: 'Duotone',
+    tagline: 'Two-tone photo · Bold sans',
+    fontFamily: duotoneFont?.id || cinemaFont.id,
+    fontWeight: 700,
+    fontSize: Math.min(cinemaFit.fontSize, 46),
+    align: 'center',
+    textColor: duotoneText,
+    duotoneShadow: '#17334A',
+    duotoneHighlight: '#DFA66A',
+    isLightText: true,
+    overlayType: 'dark-wash',
+    overlayColor: duotoneOverlay,
+    overlayAlpha: duotoneAlpha,
+    contrastRatio: Math.round(duotoneContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const outlineText = '#FFF6E8';
+  const outlineOverlay = '#100E16';
+  const outlineAlpha = 0.88;
+  const outlineContrast = contrastOnBrightPhoto(outlineText, outlineOverlay, outlineAlpha * 0.78);
+  const outline = {
+    ...cinema,
+    id: 'outline',
+    name: 'Outline',
+    tagline: 'Large stroke-only type',
+    fontSize: Math.min(cinemaFit.fontSize, 66),
+    align: 'center',
+    outlineWidth: 2.2,
+    textColor: outlineText,
+    isLightText: true,
+    overlayType: 'cinematic-scrim',
+    overlayColor: outlineOverlay,
+    overlayAlpha: outlineAlpha,
+    contrastRatio: Math.round(outlineContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const markerFont = pickFontForVariant(lang.code, moodInfo.mood, 'frame');
+  const markerText = '#282219';
+  const markerColor = '#F5D158';
+  const markerContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(markerText))),
+    relativeLuminance(...Object.values(hexToRgb(markerColor))),
+  );
+  const highlightMarker = {
+    ...editorial,
+    id: 'highlight-marker',
+    name: 'Highlight Marker',
+    tagline: 'Color bars · Dark clear text',
+    fontFamily: markerFont.id,
+    fontWeight: 700,
+    fontSize: Math.min(editorialFit.fontSize, 48),
+    lineHeight: lang.lineHeight,
+    align: 'center',
+    textColor: markerText,
+    markerColor,
+    isLightText: false,
+    overlayType: 'none',
+    overlayColor: markerColor,
+    overlayAlpha: 0,
+    contrastRatio: Math.round(markerContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.5,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const circleBackground = '#18212B';
+  const circleText = '#F7F4EC';
+  const circleContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(circleText))),
+    relativeLuminance(...Object.values(hexToRgb(circleBackground))),
+  );
+  const circleFrame = {
+    ...editorial,
+    id: 'circle-frame',
+    name: 'Circle Frame',
+    tagline: 'Circular photo · Curved accent',
+    fontSize: Math.min(editorialFit.fontSize, 40),
+    lineHeight: lang.lineHeight,
+    align: 'center',
+    textColor: circleText,
+    backgroundColor: circleBackground,
+    accentColor: '#E8C493',
+    isLightText: true,
+    overlayType: 'none',
+    overlayColor: circleBackground,
+    overlayAlpha: 0,
+    contrastRatio: Math.round(circleContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.79,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const archBackground = '#F0E8D9';
+  const archText = '#30281F';
+  const archContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(archText))),
+    relativeLuminance(...Object.values(hexToRgb(archBackground))),
+  );
+  const windowArch = {
+    ...editorial,
+    id: 'window-arch',
+    name: 'Window Arch',
+    tagline: 'Arched photo · Solid caption',
+    fontSize: Math.min(editorialFit.fontSize, 40),
+    lineHeight: lang.lineHeight,
+    align: 'center',
+    textColor: archText,
+    backgroundColor: archBackground,
+    accentColor: '#A77D4B',
+    isLightText: false,
+    overlayType: 'none',
+    overlayColor: archBackground,
+    overlayAlpha: 0,
+    contrastRatio: Math.round(archContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.79,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'none',
+  };
+
+  const postcardText = '#36291E';
+  const postcardPaper = '#F3E7D2';
+  const postcardFillAlpha = 0.94;
+  const postcardWorstBackground = blendRgb(
+    hexToRgb(postcardPaper),
+    { r: 0, g: 0, b: 0 },
+    postcardFillAlpha,
+  );
+  const postcardContrast = contrastRatio(
+    relativeLuminance(...Object.values(hexToRgb(postcardText))),
+    relativeLuminance(
+      postcardWorstBackground.r,
+      postcardWorstBackground.g,
+      postcardWorstBackground.b,
+    ),
+  );
+  const vintagePostcard = {
+    ...editorial,
+    id: 'vintage-postcard',
+    name: 'Vintage Postcard',
+    tagline: 'Faded warm photo · Stamp frame',
+    fontSize: Math.min(editorialFit.fontSize, 46),
+    lineHeight: lang.lineHeight,
+    align: 'center',
+    textColor: postcardText,
+    accentColor: '#805E3F',
+    isLightText: false,
+    overlayType: 'glass-card',
+    overlayColor: postcardPaper,
+    overlayAlpha: postcardFillAlpha,
+    contrastRatio: Math.round(postcardContrast * 10) / 10,
+    textX: 0.5,
+    textY: 0.62,
+    frameStyle: 'none',
+    graphicStyle: 'none',
+    vignetteAlpha: 0,
+    photoFilter: 'postcard-warm',
   };
 
   return {
@@ -965,6 +1515,30 @@ export function generateDesignVariants({
       rankedRegions,
       contrastInfo: editorialContrast,
     },
-    variants: [editorial, cinema, frame, highContrast, warmFilm, monochrome],
+    variants: [
+      editorial,
+      cinema,
+      frame,
+      polaroid,
+      neon,
+      split,
+      glass,
+      stacked,
+      typewriter,
+      subtitle,
+      filmStrip,
+      magazine,
+      verticalRight,
+      tornPaperStyle,
+      stickyNote,
+      chalkboard,
+      goldFoil,
+      duotone,
+      outline,
+      highlightMarker,
+      circleFrame,
+      windowArch,
+      vintagePostcard,
+    ],
   };
 }
